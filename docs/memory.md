@@ -83,7 +83,7 @@ changes to them, so memory files are versioned along with everything else:
 | `couple` | 0 | — | — | — |
 | `external` | 0 | — | — | Yes |
 | `family` | 0 | — | — | Yes |
-| `finance` | 203 | 2026-05-06 | 2026-11-28 | Yes |
+| `finance` | 204 | 2026-05-06 | 2026-11-29 | Yes |
 | `group` | 0 | — | — | Yes |
 | `hass-hooks` | 0 | — | — | — |
 | `hassonic` | 0 | — | — | Yes |

@@ -149,7 +149,9 @@ of the Gateway's command search path.
 
 The `hass-hooks` agent uses the title and summary from Home Assistant's LLM
 Vision automations to describe camera events. Alerts attach the event's saved
-frame when available and a current camera collage from managed media. For a
+frame when available and a current camera collage from managed media. If the
+frame is missing, the agent uses a current snapshot only when it can map the
+triggering entity to a configured camera name. For a
 doorbell event with no description, the agent can describe the image and
 identifies that fallback in its message. The operator controls detection
 context in the Home Assistant automations.
