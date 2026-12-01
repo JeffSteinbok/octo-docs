@@ -1,6 +1,8 @@
 ---
 layout: default
 title: Connection Watcher
+description: Monitor Gateway pairings and live connections with IP attribution and
+  trusted CIDRs.
 parent: Engineering Harness
 ---
 
@@ -13,6 +15,10 @@ The watcher checks for more than 20 MCP 401 responses or webhook auth rejections
 The remote-access smoke script registers each intentional webhook and MCP rejection with a fresh one-time marker in `~/.openclaw/state/connection-watch-smoke/`. Each registration is bound to the service, exact route, and direct loopback. The service adds those details to the rejection log only for a marked request received directly on loopback. The watcher requires a matching recent registration and accepts it once. Public probes check routing, discovery, and signed webhook behavior. Ordinary rejections, forwarded markers, and replays count toward alerts. Keep the registration directory private to the OpenClaw account.
 
 Verdict lines report facts that the watcher can verify. The allowlist verdict states what the bridge `clientTools` file says as of its modification time. An unreadable file is reported in the alert. Home-network attribution uses the bridge’s private-socket signed-in `ip=… via=funnel` field. The watcher also reports an overlapping health check or deploy.
+
+Gateway device and node inventory alerts track new and pending pairings. Changes to a paired device’s last-seen IP do not generate an inventory alert. On its first run against a legacy checkpoint, the watcher clears non-loopback Gateway IP approvals because the old baseline mixed inventory and live addresses. The watcher checks unfamiliar IPs on live Gateway connections independently and trusts connections authenticated with a Gateway-verified device token. Gateway alerts show the live or inventory source, IP, device name, client, and role when available. Public IPs can include reverse DNS and WHOIS organization and network. Lookups share a two-second alert budget, cache successful results for a day and misses for an hour, and send the public IP to the configured DNS resolver and WHOIS servers.
+
+Put trusted home, VPN, or work CIDRs in the private `~/.openclaw/state/connection-watch/allowed-cidrs.json` file alongside `home-prefixes.json`. Use a JSON array such as `["192.0.2.0/24", "2001:db8:55::/64"]`. Matching IPv4 and IPv6 addresses suppress unfamiliar Gateway and signed-in MCP connection findings. Pairing, tool refusal, and authentication burst checks continue to run. An absent file supplies an empty list. An unreadable or invalid file is reported and monitoring continues with an empty list.
 
 Configure household networks in the private `~/.openclaw/state/connection-watch/home-prefixes.json` file. Use a JSON array of CIDR strings, for example `["2001:db8:55::/64"]`. For a known OAuth client with a verified signed-in Funnel origin, a configured IPv6 /64 or exact IPv4 /32 counts as a familiar source for the IP check. A missing or invalid file leaves home-network attribution unavailable.
 
@@ -53,6 +59,6 @@ To test iMessage during rollout, use a synthetic unfamiliar MCP client fixture. 
 
 ## Update the existing job
 
-Acquire the live-change lock and run `python3 scripts/healthcheck.py baseline --step connection-watch-incidents`. Keep private backups of the installed script and household-prefix file if present. Configure the household CIDRs in `home-prefixes.json`.
+Acquire the live-change lock and run `python3 scripts/healthcheck.py baseline --step connection-watch-paired-devices`. Keep a private backup of the installed script. Configure `allowed-cidrs.json` if you have additional trusted networks.
 
-Replace the installed script atomically at the existing cron path. The next hourly run uses the new file. Verify the cron ID and settings are unchanged. Dry-run the installed script against a private replay checkpoint, then run `python3 scripts/healthcheck.py verify --step connection-watch-incidents`. Restore the backups if verification fails, then release the lock. The sanitized replay is covered by `python3 -m unittest scripts.tests.test_connection_watch.ConnectionWatchTest.test_sanitized_replay_merges_four_calls_and_adds_factual_verdicts`.
+Replace the installed script atomically at the existing cron path. The next hourly run uses the new file. Verify the cron ID and settings are unchanged. Dry-run the installed script against a private replay checkpoint, then run `python3 scripts/healthcheck.py verify --step connection-watch-paired-devices`. Restore the script backup if verification fails, then release the lock. The sanitized replay is covered by `python3 -m unittest scripts.tests.test_connection_watch.ConnectionWatchTest.test_sanitized_replay_merges_four_calls_and_adds_factual_verdicts`.
