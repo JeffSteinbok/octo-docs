@@ -6,6 +6,10 @@ nav_order: 13
 
 # Release Notes
 
+## Weekly changelog
+
+- [2026-W48 · November 23–29](2026-w48.html)
+
 ## 2026-11-27
 
 - **Household reminders.** A household assistant can schedule and manage its own reminders without sharing the owner's admin rights.
