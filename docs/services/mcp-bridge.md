@@ -41,6 +41,8 @@ with its current scopes. An unconfirmed delivery is logged and the private
 `.sending` record is retained for inspection. The bridge skips automatic replay
 of an unconfirmed send to avoid duplicate reminders.
 
+Completed tool handlers log an audit record with the OAuth client, origin, tool name, outcome, and a bridge-generated correlation ID. The record contains only those fields. Connection Watch uses successful outcomes as alert context.
+
 Grant changes in `tools.json` can be reloaded on bridge 0.3.2 and later. See the
 Octo MCP page for reload instructions. Tool definition changes
 require a restart and may also require a change to the `external` agent's tool list.
