@@ -8,6 +8,8 @@ nav_order: 9
 
 Scheduled tasks are jobs that OpenClaw's scheduler (cron) runs on a timer, without anyone asking. For work triggered by outside events instead, see [Hooks](hooks).
 
+Scheduled agent turns can use the Ardia browser when both the agent and job tool policies grant access.
+
 This page lists the infrastructure jobs that keep Octo healthy and maintained. Personal jobs, such as reminders, briefings and nudges, aren't published.
 
 Octo publishes **17 infrastructure tasks**.
