@@ -91,7 +91,6 @@ Each channel has its own rules for who may message Octo:
 | `discord` | Yes | pairing | allowlist | partial |
 | `imessage` | Yes | allowlist | allowlist | — |
 | `telegram` | Yes | pairing | allowlist | off |
-| `whatsapp` | Yes | allowlist | allowlist | — |
 
 ## Session Settings
 

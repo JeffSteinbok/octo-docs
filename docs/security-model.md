@@ -125,7 +125,7 @@ Keep writes within your own workspace. If a future workflow needs a text file th
 
 ## Security audit findings we accept
 
-- `plugins.installs_unpinned_npm_specs`. The official discord, imessage, typesafe and whatsapp selectors track the OpenClaw host's release cohort through deliberate operator updates. OpenClaw records the installed version and integrity hash. Its managed release-pin recovery may restore bare selectors on a later upgrade.
+- `plugins.installs_unpinned_npm_specs`. The official discord, imessage and typesafe selectors track the OpenClaw host's release cohort through deliberate operator updates. OpenClaw records the installed version and integrity hash. Its managed release-pin recovery may restore bare selectors on a later upgrade.
 - `tools.exec.safe_bin_trusted_dirs_risky`. Main trusts `~/safebin`, which is deployed read-only (mode 0555). The Gateway user owns the directory and can make it writable again. That user also owns the Gateway config, and several wrappers run code writable by the same user. The audit flags the home-scoped path regardless of its permission bits. Main's allowlist keeps its own trust settings.
 - `tools.exec.security_full_configured`. Root and coding intentionally retain full exec.
 

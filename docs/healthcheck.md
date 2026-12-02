@@ -52,19 +52,6 @@ scripts/healthcheck.py probes                     # list the probes
 
 Each step declares what it is supposed to change in `config/healthcheck/steps/<step>.json`, including whether a Gateway or service restart is expected. Known findings that predate the step live in `config/healthcheck/accepted.json`.
 
-## WhatsApp owner approvals
-
-Use the `owner-allow-whatsapp` step when adding Jeff’s channel-scoped WhatsApp
-sender to `commands.ownerAllowFrom`. Match the sender in the direct WhatsApp
-binding to `main` against `channels.whatsapp.allowFrom` and preserve existing
-owner entries. The channel allowlist controls who can send messages.
-`commands.ownerAllowFrom` grants owner authority for approvals.
-
-Run `baseline` before editing and `verify` afterward. The only expected
-configuration projection change is `commands.ownerAllowFrom`. OpenClaw applies
-command changes through Gateway hot reload. After verification, confirm that an
-approval from Jeff’s WhatsApp sender (DM or an allowlisted group) is recognized as an owner approval.
-
 ## Main file reads
 
 Use the `main-fs-guard` step to deploy the Main Filesystem Guard. Take a baseline before installation. Plugin installation triggers a Gateway hot reload, so use `scripts/healthcheck.py wait-ready --step main-fs-guard --timeout 180 --no-verify` before running full verification. Check the declared workspace, outside and denied reads. Use `~/.openclaw/logs/main-fs-guard.jsonl` to identify which read-only roots `main` still uses before moving to `tools.fs.workspaceOnly`.
@@ -85,10 +72,10 @@ On 2026-10-24 a routine Gateway restart left the main agent's database refused. 
 ## Channel outage alerts
 
 The five-minute `readiness-check` cron reads `/readyz` and the Gateway’s default
-account status for WhatsApp, iMessage, Telegram, and Discord. It keeps reporting
+account status for iMessage, Telegram, and Discord. It keeps reporting
 other readiness failures through the cron’s Discord delivery. For a channel
 that stays down for 20 minutes, the script sends Jeff one alert via the first
-working route in this order, iMessage, Discord DM, Telegram, WhatsApp. It also
+working route in this order, iMessage, Discord DM, Telegram. It also
 posts to #octo-status when Discord is healthy. A logout alert includes the
 relink command. A timestamped logout can qualify on the first run.
 
