@@ -75,6 +75,13 @@ Session labels for the breakdown sections come from:
 1. `session-labels.csv` written daily by `enrich_sessions.py`
 2. inline heuristics in `usage_summary.py` for any unlabeled sessions
 
+The usage summary joins by `session_id` and uses CSV labels with high or medium
+confidence. The daily enrichment job defaults to shadow mode. With
+`--apply-model-labels`, validated model picks at 95% or higher get
+`source=decision-model` and `confidence=high` in new `session-labels.csv` rows.
+The report uses their subcategory through the existing join. Provenance remains
+in the label CSV.
+
 That daily enrichment is why `usage-enrich-sessions` runs before the weekly report.
 
 ## Public docs / website
