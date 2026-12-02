@@ -35,6 +35,11 @@ root agent **must** follow them when composing the weekly delivery message.
 
 - Surface only findings traceable to `tool_errors`, `cron_errors`,
   `memory_flags`, or `source_health.issues` in the JSON output.
+- For each cron failure in the Discord summary, resolve the job ID to the
+  display name from the cron config. Report only a fixed cause category such
+  as timeout, tool error, auth, model unavailable, command exit, rate limit,
+  provider error, billing, or unknown error. Use unknown error when the cause
+  is unclear. Never quote error exemplars, command output, or message text.
 - If those fields are all empty/minimal → send a short **"clean week"** note.
   Do not fill the absence of real findings with invented suggestions.
 - **Never recommend a schedule change** unless the JSON contains a
