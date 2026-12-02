@@ -1,6 +1,8 @@
 ---
 layout: default
 title: ChatGPT Connector
+description: Connect ChatGPT through AuthKit and the MCP bridge, check client tool
+  grants, and recover access.
 parent: 'Octo MCP: Octo for other agents'
 grand_parent: External Integrations
 nav_order: 2
@@ -20,14 +22,20 @@ See [Robots](harness/robots) for Octo·Dot’s role and the shared approval rule
 3. Authentication: **OAuth**. Leave client ID and secret blank; ChatGPT registers itself with **CIMD** (preferred) or
    **DCR**.
 4. Sign in on the WorkOS page with the invited account.
-5. In a chat with OctoDot, select Octo and ask "what's the house status?". It answers without asking you to confirm,
-   because `house_status` is read-only.
+5. In a chat with OctoDot, select Octo and ask "what's the house status?" to try the read-only `house_status` tool.
+
+## Routing and tool grants
+
+WorkOS AuthKit issues the OAuth access token. The bridge verifies its signature, issuer, MCP audience, expiry and account subject. The verified client ID determines the tool allowlist. The registered ChatGPT client can use `ping`, `house_status`, `calendar`, `control_house`, `send_message` and `set_reminder`. Signed-in clients with missing or unlisted IDs can only use `ping`.
+
+The bridge owns the Gateway pairing. The historical **Connect Octo** skill described a separate, direct pairing. The connector uses the MCP bridge and routes Gateway tool access through the `external` policy.
 
 ## Confirmations
 
-ChatGPT asks you to confirm any tool that isn't marked read-only. That's deliberate for `control_house` (it changes
-the house) and `send_message` (it reaches people). `house_status`, `calendar` and `ping` are read-only and run without
-a prompt. See [why the tools are split this way](mcp#why-this-split).
+The bridge marks `control_house`, `send_message` and `set_reminder` as write tools. ChatGPT may ask you to confirm
+those calls depending on its settings. The bridge enforces the tool grants for each client, and Hass Guard enforces
+the policy for home actions. The bridge marks `house_status`, `calendar` and `ping` as read-only.
+See [why the tools are split this way](mcp#why-this-split).
 
 The first sign-in by a new account is refused (`403`) until its WorkOS user ID is on the bridge's allowlist; see
 [WorkOS setup](mcp-workos#allowing-a-user). After adding the ID, reinstall the connector so ChatGPT retries.
@@ -36,14 +44,15 @@ The first sign-in by a new account is refused (`403`) until its WorkOS user ID i
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| "Couldn't discover OAuth settings"; DCR and CIMD shown as **Unavailable** | ChatGPT never reached the server's metadata. We saw this with the server on Funnel port 8443: ChatGPT doesn't connect to it | Serve on port 443 (`https://<funnel-host>/mcp`). Check the bridge log for requests from ChatGPT (`ua=openai-mcp/…` or `aiohttp`) |
+| "Couldn't discover OAuth settings"; DCR and CIMD shown as **Unavailable** | ChatGPT never reached the server's metadata. We saw this with the server on Funnel port 8443: ChatGPT doesn't connect to it | Serve on port 443 (`https://<funnel-host>/mcp`). Check the bridge log for OAuth metadata requests and subsequent `POST /mcp` requests |
 | Can't add the server with "No auth" | ChatGPT requires auth here | Use OAuth |
 | Dot says the connector's actions "aren't available" | The connector is stuck on an earlier failed sign-in (for example a `403` before the user was allowlisted) | Reinstall the connector, then start a new chat |
-| Dot only sees `ping`, or an old tool list | ChatGPT caches the tool list; only `ping` is offered while the bridge isn't paired with the Gateway | Refresh (or reinstall) the connector; the bridge log lists the tools it loaded at startup (`tools: house_status, …`) |
-| Every house or calendar question fails | The bridge can't reach the Gateway, or its device was removed | `openclaw devices list` should show the bridge's device; re-pair with `dist/pair.js` (see [mcp-bridge install](services/mcp-bridge#install)) |
+| Dot only sees `ping`, or an old tool list | The verified client ID may have no grant, the bridge may lack its Gateway pairing, or ChatGPT may have cached an older list | Check the verified client ID in the bridge log against the client allowlist, confirm the bridge loaded the Gateway tools, then refresh or reinstall the connector |
+| Every house or calendar question fails | The bridge can't reach the Gateway, or its device was removed | `openclaw devices list` should show the bridge's device; verify its `operator.read` and `operator.write` scopes, and arrange an owner-approved re-pair if needed (see [mcp-bridge install](services/mcp-bridge#install)) |
 | Every call fails with `401` | Token audience or issuer doesn't match (resource indicator changed, or wrong AuthKit domain) | Compare the resource indicator, `MCP_BRIDGE_RESOURCE` and `MCP_BRIDGE_ISSUER` |
 
-The bridge log on the Mac mini shows each request with its user agent and every refusal with its reason:
+The bridge log on the Mac mini shows request paths and refusal reasons. Sign-in records include a bounded
+user-agent family such as `openai-mcp` in the `watch` field.
 
 ```bash
 tail -f ~/Library/Logs/openclaw-mcp-bridge.log
