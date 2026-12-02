@@ -30,6 +30,7 @@ Octo's rules, from `~/.openclaw/services/fastmail-sse-config.json`:
 | `octo-calendar-responses` | `notify_email` | Tells the owner when someone accepts, declines or tentatively accepts a meeting |
 | `self-email-command` | `notify_email`, `process_self_email` | Treats mail the owner sends to Octo as a request for an agent |
 | `octo-tracking` | `detect_tracking` | Picks up tracking numbers from any non-GitHub mail, then lets later rules match (`continue`) |
+| `octo-security-sender`, `octo-security-subject` | `notify_email` | Notifies once for a dedicated security sender or a subject matching common security alerts. These rules run after applicable tracking and bypass the model. |
 | `octo-notify-all` | `notify_email`, gate `octo-inbox` | Notifies on other non-GitHub mail. The `octo-inbox` decision gate asks "does the owner need to see this?" first; it's log-only, so every email still notifies, a moment later |
 
 ### The `octo-inbox` gate
@@ -39,6 +40,16 @@ Octo's rules, from `~/.openclaw/services/fastmail-sse-config.json`:
 - **Mode `log`**: the notification goes out whatever the verdict, but it now waits for the verdict first. A call usually takes about half a second. `decisions.timeout_ms` is 5000, so a slow model gives up after 5 s, a Gateway that doesn't answer after 10 s (the CLI's `--timeout`), and a hung CLI is killed after 20 s. Emails are handled one at a time, so the emails queued behind it wait as well. If texts from this mailbox start arriving late, check the gate lines in the service log. Switching to `enforce` makes a `block` skip the text, and `on_unavailable: "pass"` keeps today's behaviour when the model can't answer.
 - **Tracking is separate**: `detect_tracking` runs from its own ungated `octo-tracking` rule, so a blocked notification never drops a tracking number. Its "📦 Package registered" message now comes before the email's notification, not after.
 - **Gate changes need a restart**: hot reload swaps `mail_rules` but not `decisions` or `decision_gates`, and a rule that names a gate the running service doesn't know skips its actions. Add or change a gate and restart first, then point a rule at it (hot reload picks that up). The rollout follows that order: health-check step `octo-inbox-gate-config`, then `octo-inbox-gate-log`, run straight after it. Otherwise the daily config backup could commit the stage-1 config, which has no gate on the rule.
+
+On 2026-12-01, three labeled synthetic messages were imported into the monitored inbox. Each matched `octo-tracking` and `octo-notify-all`, ran tracking before the gate verdict, and ran `notify_email` in log mode.
+
+| Test subject | Reviewed verdict |
+|---|---|
+| `[TEST #429] Security alert - new sign-in` | Block. Expected pass. |
+| `[TEST #429] Re: Tomorrow's pickup time` | Pass. |
+| `[TEST #429] Marketing - holiday trial offer` | Block. |
+
+The live `[TEST #429] Security retest - account locked` took the deterministic route and sent one notification. The original security alert takes the same route in replay. The marketing replay blocked, and repeated replays of the same human reply produced both pass and block. Keep `decision_gates.octo-inbox.mode` at `log` while human replies can be blocked. For a future rollout, restore `log` and restart Fastmail SSE to roll back.
 
 The [FastMail SSE README](https://github.com/JeffSteinbok/openclaw-hub/tree/main/services/fastmail-sse) covers the rule syntax, the mail pipeline diagram and the tracking-number extraction in full.
 
