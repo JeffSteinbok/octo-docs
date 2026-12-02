@@ -153,8 +153,10 @@ frame when available and a current camera collage from managed media. If the
 frame is missing, the agent uses a current snapshot only when it can map the
 triggering entity to a configured camera name. For a
 doorbell event with no description, the agent can describe the image and
-identifies that fallback in its message. The operator controls detection
-context in the Home Assistant automations.
+identifies that fallback in its message. The main agent saves the operator's
+camera corrections with the Camera Memory tool. Changes
+refresh identification cues in the alert agent and all six LLM Vision
+automation prompts. Existing alert precedence applies to every event.
 
 ## Verifying changes
 
