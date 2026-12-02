@@ -49,3 +49,5 @@ Decides whether a Home Assistant camera event is worth telling Jeff about before
 ```
 
 `hooks.allowConversationAccess` is required: `before_agent_run` reads the run's input. Each gated agent needs a `decisionModel` (`agents.entries.hass-hooks.decisionModel`).
+
+To skip clear routine visits, set both question criteria to exempt matching visitors while keeping alerts for ambiguous or unusual activity. Schedule matching can use `localTime`, which is in Pacific time. Doorbell presses bypass the model.
