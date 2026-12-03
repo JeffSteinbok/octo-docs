@@ -35,7 +35,7 @@ The old **Connect Octo** skill is historical. It described a separate direct Cha
 
 The guarded handoff between Orca and OpenClaw is live.
 
-- **Orca to Claw.** A dedicated session accepts read-only handoffs.
+- **Orca to Claw.** The relay workspace answers read-only handoffs in `agent:relay:auto-octo`. Follow the relay rollout checks before switching the sender. The guarded main route stays available for rollback.
 - **Claw to Orca.** The `orca-send` channel carries status updates and questions only.
 
 ## Trust model

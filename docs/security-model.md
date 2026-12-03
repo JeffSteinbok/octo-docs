@@ -50,8 +50,9 @@ Native tree visibility continues to protect personal conversations.
 See [Robots](harness/robots#guarded-handoff) for how the live handoff works in each direction.
 
 Dedicated Orca-Octo handoff sessions apply the handoff policy before ordinary
-workspace workflows. The guard allows issue and automation lookups, current
-session status, and reads of eligible tracked repository files. It blocks
+workspace workflows. The relay allows Octo issue lookups, current session
+status and eligible tracked documentation. Automation lookups remain available
+on the guarded main rollback route. It blocks
 commands, writes, ordinary messages and peer session sends. Replies back to
 Orca use the pinned recipient and are limited to status updates and questions.
 The owner approves changes through the usual owner channel.
@@ -66,7 +67,7 @@ Existing agents declare their own exec mode and filesystem setting. Their tool a
 |---|---|
 | main | `allowlist` |
 | root, coding | `full` |
-| external, family, finance, group, hass-hooks, hassonic, mail, mail-reader, partner, partner-mail, couple | `deny` |
+| external, family, finance, group, hass-hooks, hassonic, mail, mail-reader, partner, partner-mail, couple, relay | `deny` |
 
 Main uses automation and session tools for status and limits shell calls to
 documented allowlisted commands. Finance uses its Monarch and workspace tools

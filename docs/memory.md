@@ -92,4 +92,5 @@ changes to them, so memory files are versioned along with everything else:
 | `main` | 183 | 2026-03-01 | 2026-12-02 | Yes |
 | `partner` | 0 | — | — | Yes |
 | `partner-mail` | 0 | — | — | — |
+| `relay` | 0 | — | — | — |
 | `root` | 25 | 2026-03-13 | 2026-08-26 | Yes |
