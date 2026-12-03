@@ -14,7 +14,6 @@ Auth-validating proxy between the outside world and OpenClaw's hooks endpoint. E
 ## Features
 
 - Per-route inbound auth, so each sender has its own secret and OpenClaw's hooks token never leaves the machine
-- Per-route filters that drop events before they reach the Gateway (GitHub: allowed senders and actionable labels only)
 - Exact path matching, POST only, 1 MiB body limit, and a lockout after 10 failed auth attempts in a minute
 - Listens on port 18792 on all interfaces (the code defaults to loopback): Tailscale Funnel reaches it on loopback through the `/hooksproxy` mount, and Home Assistant reaches it on the LAN
 - The LaunchAgent loads only its own env file, `~/.openclaw/secrets/webhook-proxy.env`, not the shared OpenClaw `.env`. (The Linux `webhook-proxy.service` unit in this folder is from the retired host and still loads `~/.openclaw/.env`.)
@@ -25,7 +24,6 @@ Each route forwards to one of the [hooks](../hooks) on the Gateway. Funnel mount
 
 | Route | Sender | Auth | Filter | Forwards to |
 |---|---|---|---|---|
-| `/github-issues` | GitHub (`JeffSteinbok/octo` webhook) | HMAC-SHA256 (`X-Hub-Signature-256`) | Drops pings, senders other than the owner and Octo's bot, and labels other than the actionable `ilc:` ones | `/hooks/github-issues` |
 | `/hass` | Home Assistant (LAN, `http://<mac-lan-ip>:18792/hass`) | Per-sender token (`Authorization` header) | None | `/hooks/hass` |
 
 ## What doesn't go through the proxy
@@ -47,15 +45,6 @@ launchctl print gui/$(id -u)/com.octo.openclaw.webhook-proxy
 ```
 
 Funnel mounts `/hooksproxy` and forwards to the proxy over HTTP on IPv4 loopback, port 18792. Funnel changes need the Tailscale operator; see `config/tailscale/restore-funnel.sh` and the `apply-step-*.sh` scripts.
-
-## GitHub webhook setup
-
-In `JeffSteinbok/octo` → Settings → Webhooks:
-
-- **Payload URL:** `https://<funnel-host>/hooksproxy/github-issues`
-- **Content type:** `application/json`
-- **Secret:** the value of `GITHUB_ISSUES_HOOK_SECRET`
-- **Events:** Issues
 
 ## Logs
 

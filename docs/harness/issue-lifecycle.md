@@ -1,122 +1,22 @@
 ---
 layout: default
-title: Issue Lifecycle
+title: Issue Lifecycle (retired)
 parent: Engineering Harness
 nav_order: 1
 ---
 
-# Issue Lifecycle
+# Issue Lifecycle (retired)
 
-See [Robots](robots) for Orca-Octo’s role across triage, implementation, review and deployment.
+[Octo·Orca](robots) replaces OpenClaw’s Issue Life Cycle (ILC). Jeff’s approval of a written plan for larger issues now happens on the Orca item. Octo·Orca uses the backlog sweep, `orca:*` labels, implementation workers, independent review, and one Discord #coding thread per issue.
 
-The issue lifecycle is the fix workflow of the [Engineering Harness](../harness). It takes an issue in `JeffSteinbok/octo` from Jeff's approval through a written plan, an implementation, and a pull request, using GitHub labels to record where each issue is. Octo's `coding` agent runs the workflow; Orca-Octo writes the code; Jeff approves each stage and merges.
+## Retirement inventory
 
-> ⚠️ **Nothing merges without Jeff's approval.**
-> Three manual gates are always required:
-> 1. Jeff adds `ilc:approved` to start planning
-> 2. Jeff adds `ilc:plan-approved` to start implementation
-> 3. Jeff clicks **Merge** on the PR — there is no auto-merge
+- GitHub has 11 historical labels. Planning used `ilc:approved`, `ilc:plan-pending`, `ilc:plan-working`, `ilc:plan-complete`, `ilc:plan-approved` and `ilc:needs-input`. Implementation and review used `ilc:impl-working`, `ilc:impl-complete`, `ilc:pr-draft`, `ilc:pr-review` and `ilc:pr-needs-work`. Keep the label definitions and closed issue history. The #564 inventory found no open issues to migrate.
+- The old GitHub Issues webhook delivered to `/hooksproxy/github-issues`. The proxy route, Gateway mapping, transform, and GitHub hook session prefix are retired. During rollout, deactivate the repository webhook if it still exists and verify the public and loopback paths return 404. The Octo·Orca GitHub App and Home Assistant route have independent paths.
+- The coding agent’s `issue-lifecycle` skill contained the spawned lifecycle subagent prompt. The root, main and coding instructions now point engineering work to Octo·Orca. The coding agent remains available for direct conversations.
+- OpenClaw’s historical issue threads in #coding are archived. The inventory found no active OpenClaw-owned threads with the old `#N — title` naming. Octo·Orca continues posting to its own issue threads through its Discord bridge.
+- No OpenClaw cron matched the retired workflow. Approval Gate’s ILC label handler is retired. Its OpenClaw upgrade check remains in use.
 
-## How it is triggered
+## Rollback
 
-A GitHub webhook sends issue events to Octo's Gateway. The `github-issues` hook forwards an event to the `coding` agent only when an allowlisted GitHub account (Jeff's, or one other) adds one of three trigger labels to an issue: `ilc:approved`, `ilc:plan-approved` or `ilc:pr-needs-work`. (The older `ilc:plan-pending` label is still accepted.) Every other event is dropped, so opening an issue does nothing on its own.
-
-The coding agent does not do the work in its own session. For each event it starts a **lifecycle subagent**, which handles that issue from then on and reports progress in a Discord thread for the issue (`#N — <short title>`) in the `#coding` channel. The hook's final reply goes to Jeff over iMessage.
-
-## State machine
-
-```mermaid
-stateDiagram-v2
-    [*] --> Opened : issue opened
-
-    Opened --> PlanWorking : Jeff adds ilc:approved\n(ilc:plan-working)
-
-    PlanWorking --> PlanComplete : plan posted as an issue comment\n(ilc:plan-complete)
-
-    PlanWorking --> NeedsInput : issue too vague to plan\n(ilc:needs-input)
-
-    NeedsInput --> PlanWorking : Jeff clarifies
-
-    PlanComplete --> Implementing : Jeff adds ilc:plan-approved\n(ilc:impl-working)
-
-    Implementing --> NeedsInput : Orca-Octo fails or can't finish
-
-    Implementing --> ImplComplete : Orca-Octo commits and pushes\n(ilc:impl-complete)
-
-    ImplComplete --> PRDraft : lifecycle subagent opens the PR\n(ilc:pr-draft)
-
-    PRDraft --> PRReview : PR marked ready for review\n(ilc:pr-review)
-
-    PRReview --> Merged : Jeff merges the PR
-
-    PRReview --> Implementing : Jeff adds ilc:pr-needs-work
-
-    Merged --> [*]
-    Opened --> [*] : closed without approval
-```
-
-## Labels
-
-Every lifecycle label starts with `ilc:` (**i**ssue **l**ife**c**ycle), so the labels group together and don't collide with other labels. An issue has only one lifecycle label at a time: the subagent always removes the current label before adding the next.
-
-**Plan phase**
-
-| Label | Set by | Meaning |
-|---|---|---|
-| `ilc:approved` | Jeff | Start planning |
-| `ilc:plan-working` | Octo | Writing the plan |
-| `ilc:plan-complete` | Octo | Plan posted on the issue, waiting for Jeff's review |
-| `ilc:needs-input` | Octo or Jeff | Blocked, waiting for information or a decision |
-| `ilc:plan-approved` | Jeff | Plan approved, start implementation |
-
-**Implementation phase**
-
-| Label | Set by | Meaning |
-|---|---|---|
-| `ilc:impl-working` | Octo | Orca-Octo is writing, testing and committing the code |
-| `ilc:impl-complete` | Octo | Code pushed to the branch, PR not open yet |
-
-**PR phase**
-
-| Label | Set by | Meaning |
-|---|---|---|
-| `ilc:pr-draft` | Octo | PR opened, not yet marked ready |
-| `ilc:pr-review` | Octo | PR ready for Jeff's review and merge |
-| `ilc:pr-needs-work` | Jeff | PR has review comments, go back to implementation |
-
-## Who does what during implementation
-
-The work is split in two:
-
-- **Lifecycle subagent (the orchestrator)** owns everything around the code: label changes, posts to the issue's Discord thread, issue comments, and opening and updating the PR. It never writes code itself.
-- **Orca-Octo** implements changes in a separate git worktree on a `fix/N-short-description` branch, runs the checks, commits, and pushes. The lifecycle subagent posts the brief in Discord for Jeff to relay in Orca, then resumes when Jeff relays the result.
-
-If the handoff fails or Orca-Octo cannot finish, the subagent sets `ilc:needs-input` and posts the blocker to the thread.
-
-See Code Work via Orca-Octo for the brief and result format.
-
-## What happens at each step
-
-### Jeff adds `ilc:approved`
-
-1. Finds or creates the issue's Discord thread and posts that work has started
-2. Replaces `ilc:approved` with `ilc:plan-working`
-3. Reads the issue and posts a plan as an issue comment: what changes, which files, the approach, and any risks or open questions (if the issue is too vague to plan, sets `ilc:needs-input` instead)
-4. Replaces `ilc:plan-working` with `ilc:plan-complete`
-5. Asks Jeff in the thread to review the plan
-
-### Jeff adds `ilc:plan-approved`
-
-1. Removes `ilc:plan-approved` and `ilc:plan-complete` and adds `ilc:impl-working` (first, so the same event can't start the work twice)
-2. Posts to the thread that implementation has started
-3. Posts an Orca-Octo brief per repo for Jeff to relay and waits for the branch, commit, and check results
-4. Replaces `ilc:impl-working` with `ilc:impl-complete`
-5. Opens a PR from the pushed branch (the PR body includes `Closes JeffSteinbok/octo#N`) and replaces `ilc:impl-complete` with `ilc:pr-draft`
-6. When the PR is ready for review, replaces `ilc:pr-draft` with `ilc:pr-review` and posts the PR link to the thread
-
-### Jeff adds `ilc:pr-needs-work`
-
-1. Replaces `ilc:pr-needs-work` with `ilc:impl-working`
-2. Reads the PR review comments
-3. Posts an Orca-Octo brief with those comments and the existing PR branch, then waits for Jeff to relay the result
-4. Moves the issue through `ilc:impl-complete` back to `ilc:pr-review` and tells Jeff in the thread that the PR is ready for another review
+Use the pre-retirement revision to restore the removed skill, agent instructions, transform, and Approval Gate package. Remove the disabled `skills.entries.issue-lifecycle` override if restoring the skill. Restore only the backed-up GitHub route and Gateway hook fields, and restore the dedicated webhook secret if it was removed. Rebuild and load the prior Approval Gate package. Run the before/after health checks under the live-change lock and obtain approval for service restarts. Reactivate the matching GitHub webhook last, after checking its target and credentials. Archived Discord threads can be reopened individually if a rollback needs them. Preserve the Orca backlog and thread state.

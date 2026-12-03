@@ -61,7 +61,7 @@ Plugins whose source is private to the `octo` repo, often because they are still
 
 | | Plugin | Description | Docs |
 |---|--------|-------------|------|
-| ✅ | [Approval Gate](plugins/approval-gate) | Logs a decision-model approve, deny or unrelated check when root, main or coding upgrades OpenClaw or adds ilc:plan-approved. Log-only: never blocks or approves anything. | [Read docs](plugins/approval-gate) |
+| ✅ | [Approval Gate](plugins/approval-gate) | Checks explicit OpenClaw upgrade approval in log or enforce mode. | [Read docs](plugins/approval-gate) |
 | 🗄️ | [Config Backup](plugins/config-backup) | Commits OpenClaw's config and the agent workspaces to Git, only when something has changed. | [Read docs](plugins/config-backup) |
 | 👪 | [Family Request Gate](plugins/family-request-gate) | Logs a decision-model handle, ask-Jeff or refuse verdict for each request a person sends the family or group agent, next to what the agent did. Log-only. | [Read docs](plugins/family-request-gate) |
 | 🐙 | [GitHub](plugins/github) | Create, read, update, comment on, close and list GitHub issues. | [Read docs](plugins/github) |

@@ -21,7 +21,9 @@ Steward is a separate persona that maintains open-source repositories.
 
 ## Orca-Octo
 
-Orca-Octo takes Octo issues from triage through deployment. It dispatches implementation workers, arranges independent reviews, makes configuration changes in health-checked steps, and maintains the docs. The owner approves changes and authorizes any administrative action. Orca-Octo works through a GitHub bot account. Claw and Orca currently share that account. Dedicated GitHub identities for each robot are planned. The Octo·Orca GitHub App tooling is staged for app creation and installation. The octo checkout has setup instructions in `scripts/github-app/README.md`.
+Orca-Octo takes Octo issues from triage through deployment. It dispatches implementation workers, arranges independent reviews, makes configuration changes in health-checked steps, and maintains the docs. The owner approves changes and authorizes any administrative action. The Octo·Orca GitHub App identity is used for engineering writes. Setup instructions are in `scripts/github-app/README.md`.
+
+The backlog sweep picks up `orca:approved` only when the approval came from Jeff. Octo·Orca claims work with `orca:in-progress`, uses `orca:needs-human` for issues that need a decision, and honors `orca:skip`. Larger changes get a written plan on the Orca item for Jeff’s approval before implementation. A worker commits locally, an independent reviewer checks the commit, and local checks must pass before pushing. Live changes require separate approval and health checks. Milestones go to one Discord #coding thread per issue through the Octo·Orca bridge. See the [retired Issue Lifecycle](issue-lifecycle) for the migration and rollback.
 
 ## Octo·Dot
 
