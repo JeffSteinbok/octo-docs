@@ -45,6 +45,12 @@ read-only tools let the two personal agents list and read family and couple
 conversations. The tools exclude private agent stores and incognito sessions.
 Native tree visibility continues to protect personal conversations.
 
+## Family calendar writes
+
+The Family Approval Gate blocks direct Outlook calendar writes in family sessions. The family tool allowlist omits the write tools, and the default Outlook account's Family calendar grants writes to main. Calendar reads still go through their existing access rules. Family proposes the exact change to main, and main presents it on the owner-bound request-ID card. Main's instructions govern matching the approved change to the eventual tool call. The hook does not verify main's tool parameters against the card. Outlook's account-level opt-in for deletion and cancellation still applies.
+
+The Family Request Gate logs advisory verdicts in shadow mode. Its current calendar classification is `handle` and may disagree with the approval route for writes.
+
 ## Orca-Octo handoffs
 
 See [Robots](harness/robots#guarded-handoff) for how the live handoff works in each direction.
