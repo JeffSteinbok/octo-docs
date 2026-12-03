@@ -147,6 +147,32 @@ of the Gateway's command search path.
 
 ## Home Assistant camera alerts
 
+Front Doorbell, Driveway, Backyard, Garage, Living Room, and Family Room use
+the same condition in the LLM Vision blueprint’s `additional_actions` input.
+Home Assistant trims the summary and skips `rest_command.openclaw_llmvision_event`
+if it begins with a quiet-scene phrase such as “No activity observed.” or “No
+activity seen…”. The timeline action runs earlier. Other summaries and missing
+responses still take the webhook path.
+
+```jinja
+{{ not ((response | default({}, true)).response_text | default('', true) | trim | regex_match('^no (activity|motion|movement|one|people)( (was|is))? (observed|seen|detected)\\b', ignorecase=true)) }}
+```
+
+For rollout #539, the Home Assistant renderer passed 15 cases, and the six
+targeted config saves were checked against both the stored and loaded automation
+configs. To observe production behavior, inspect natural Home Assistant traces.
+A quiet trace should show a timeline result and a false webhook condition. Match
+a real-activity trace’s webhook action to a successful `/hass` proxy forward and
+`hass-hooks` ingress.
+
+The six original JSON configs and the rollout candidates are in
+`~/.openclaw/backups/llmvision-539-20261203T015103Z/`. To restore them, acquire
+the live-change lock, run a healthcheck baseline, then run
+`node ~/.openclaw/backups/llmvision-539-20261203T015103Z/camera-config.mjs restore`.
+The script checks each live config against the saved candidate before replacing
+it and verifies the restored config and enabled state. Run healthcheck verify
+before releasing the lock.
+
 The `hass-hooks` agent uses the title and summary from Home Assistant's LLM
 Vision automations to describe camera events. Alerts attach the event's saved
 frame when available and a current camera collage from managed media. If the
