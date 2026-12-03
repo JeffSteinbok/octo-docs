@@ -173,6 +173,33 @@ The script checks each live config against the saved candidate before replacing
 it and verifies the restored config and enabled state. Run healthcheck verify
 before releasing the lock.
 
+### LLM Vision provider
+
+All six automations use the native OpenAI provider with `gpt-5.6-luna`,
+Temperature 1.0, Top P 1.0, and the provider's Reasoning Effort set to
+None. The per-automation model override is blank. LLM Vision's fallback is
+the Azure `gpt-4o-mini` provider.
+
+The December 2, 2026 rollout (#541) switched Driveway, Backyard, Garage,
+Living Room, and Family Room to the Front Doorbell's provider. Home Assistant
+confirmed the provider in the stored and loaded automation configs. Each
+automation's prompt, household camera-memory block (#544), quiet-scene
+condition, and enabled state were preserved.
+A direct, five-second analyzer check produced a timeline entry with a saved
+snapshot for each of the five automations. The Backyard check used the left
+camera feed. These checks bypassed the alert actions.
+
+The pre-rollout automation configs are backed up in
+`~/.openclaw/backups/llmvision-541-20261203T040524Z/`. To roll back the five
+automations, acquire the live-change lock, run a new healthcheck baseline,
+and run
+`node ~/.openclaw/backups/llmvision-541-20261203T040524Z/camera-config.mjs restore`.
+The restore command sets each of the five provider inputs to its saved Azure
+provider and checks the stored and loaded values. Run healthcheck verify
+before releasing the lock.
+
+### Camera alert handling
+
 The `hass-hooks` agent uses the title and summary from Home Assistant's LLM
 Vision automations to describe camera events. Alerts attach the event's saved
 frame when available and a current camera collage from managed media. If the
