@@ -6,83 +6,46 @@ nav_order: 13
 
 # Release Notes
 
-## Weekly changelog
+## Week of Nov 23 – 29, 2026
 
-- [2026-W48 · November 23–29](2026-w48.html)
+Highlights include household coordination, Orca-Octo taking over the issue lifecycle, Ardia replacing managed Chrome for agent browsing, Connection Watch grouping unusual activity into a single alert, and Carapace Microsoft 365 1.5 bringing multi-account support. [Ardia](https://github.com/ardia-browser/ardia) · [Connection Watch](../connection-watch.html) · [Carapace Microsoft 365 on npm](https://www.npmjs.com/package/carapace-m365)
 
-## 2026-11-27
+Octo prepared log-only gates for mail, requests, and approvals. Maintainers can review the proposed decisions before using them to control what an automation does. [Decision Models](https://octo.steinbok.net/decision-models.html)
 
 - **Household reminders.** A household assistant can schedule and manage its own reminders without sharing the owner's admin rights.
-
-## 2026-11-26
-
 - **Guarded handoffs between Orca and OpenClaw.** Orca-Octo can send read-only handoffs to OpenClaw, which can send status updates and questions back. Approval stays with the owner. [Robots](https://octo.steinbok.net/harness/robots.html#guarded-handoff)
 - **Carapace Microsoft 365 on ClawHub.** Carapace Microsoft 365 brings multiple Microsoft 365 accounts to OpenClaw with push mail and per-account rules. Assign agents to the mailboxes they need and run the accounts from one webhook service. [ClawHub listing](https://clawhub.ai/jeffsteinbok/plugins/carapace-m365) · [Setup guide](https://github.com/JeffSteinbok/carapace-m365#quick-start)
 - **Personal assistants that coordinate.** Octo is preparing separate personal assistants with their own mail and memory, plus a shared planning assistant. The planned scheduling workflow uses pinned messages, shares only busy times for private events, and sends uncertain requests to the calendar owner for confirmation. [Agents & Channels](https://octo.steinbok.net/agents-channels.html)
-
-### Changed
-
 - **MCP Bridge** (#573) logs the verified OAuth client ID on request lines and omits the user ID from refusals. The deployment uses the `mcp-bridge-log-client-id` health-check step.
 - Added a live allowlist for enabled OpenClaw plugins (#577).
 - Retired the Claude ACP agent and disabled its ACPX backend. Coding handoffs now go through Orca-Octo (#579).
-
-## 2026-11-25
-
 - **Orca-Octo takes GitHub issues from triage to deploy.** Orca-Octo, a bot built with Orca, now supervises Octo's GitHub issues end to end. It triages issues, coordinates implementation and independent review, and supervises health-checked deployments. That shows OpenClaw maintainers one way to automate the handoffs while keeping review and deployment checks in place. Orca-Octo replaces the Issue Lifecycle (ILC) setup, which we expect to deprecate. [Orca](https://github.com/stablyai/orca) · [Issue Lifecycle](https://octo.steinbok.net/harness/issue-lifecycle.html)
 - **Decision gates can be evaluated before they act.** Octo uses decision-model gates to evaluate proposed actions. In log-only mode, a gate records what it would decide so maintainers can judge its behavior before letting it affect an automation. [Decision Models](https://octo.steinbok.net/decision-models.html)
 - **Approval Gate previews upgrade decisions.** The log-only Approval Gate tests a model-based second check for explicit owner approvals before it can affect upgrades. [Approval Gate](https://octo.steinbok.net/plugins/approval-gate.html)
-
-### Added
-
 - **Main Filesystem Guard** (#575) limits `main` reads to the workspace and read-only roots, blocks protected paths everywhere, and logs outside and denied reads. Deployment uses the `main-fs-guard` health check step.
 - **Handoff Guard** (#558): enforces the Orca-Octo handoff tool allowlist, limits reads to eligible Git-tracked files in the octo repo and blocks outbound session sends from handoff routes. Inbound session sends to handoff routes are blocked by key or resolved destination, with a conservative fallback for ambiguous references. Git intent-to-add entries are denied. Veto records include timestamps. Verify it with the `handoff-guard` healthcheck step before enabling the two-way protocol in #560.
-
-### Changed
-
 - **Orca bot docs**: documented Orca-Octo's stable address, the backup pointer and shared skills paths in the automation repo, and Steward's ownership of the four OSS repos.
 - The live briefing-events gate sends Jeff an iMessage on the first consecutive failure via the config-backup alert route.
 - **Family mail**: Mail Notify Gate now enforces its verdicts for family mail handed to `main`. A `skip` verdict suppresses the notification.
 - **Orca-Octo's home** (#561): backed up to `robots/orca/` in this repo instead of the private automation repo.
 - Prepared #566 so Jeff’s WhatsApp approvals can count as owner approvals. Apply the live allowlist change with the `owner-allow-whatsapp` health check step.
-
-### Fixed
-
 - The evening briefing-events gate (#435) fails when a personal or family calendar snapshot is stale or misses the target date. The script change goes live when `~/git/octo` pulls this commit. The live calendar-fetch cron now alerts Jeff over iMessage on the first consecutive failure.
 - The weekly Lobster changelog scan no longer calls the unsupported cron wake action and drops `cron` from its tool allowlist (#525). Deployment uses the `lobster-weekly-drop-wake` health check step.
 - Home Assistant camera alerts can attach collages and LLM Vision snapshots under OpenClaw 2026.11.10. The `hass-hooks` agent now has workspace-only `read` permission for local attachments. Deployment uses the `hass-hooks-media-read` health check step.
 - Corrected the [decision-model status table](../decision-models.md). The USPS, approval, family-request and Octo-inbox gates are live in log-only, and the Lobster changelog gate runs log-only on Mondays.
 - The unhandled-mail gate treats routine sign-in notices as informational and texts about sign-ins from outside the home area on a new or unrecognized device, suspected compromise, or actionable account changes. Deployment uses the `unhandled-mail-tighten-self-alerts` health check step.
 - Personal and family conflict checks use explicit Pacific date ranges in Microsoft Graph, with pagination. The work calendar reports its 28-day future window and distinguishes upstream HTTP and response errors from calendar results. Replaced the obsolete work calendar email instructions. Plugin rollout uses the `calendar-query-windows` healthcheck step.
-
-## 2026-11-24
-
 - **Image annotations for Home Assistant captures.** Agents can mark an object or area and return the annotated image so readers can see what the agent is referring to. [Plugin Catalog](https://octo.steinbok.net/plugins.html)
 - **Direct owner approval.** Octo's main agent accepts approvals only when the owner gives them directly in their own chat. This keeps delegated work from granting itself permission. [Approval Gate](https://octo.steinbok.net/plugins/approval-gate.html)
-
-### Added
-
 - **Image Annotation** (#534): a plugin for `main` to draw boxes, circles, arrows and labels on saved camera keyframes and fresh Home Assistant captures and attach the marked JPEG to a reply. Install and allowlist it with the `image-annotation` healthcheck step.
-
-### Fixed
-
 - **Plugin docs** (#533): the Decisions Bridge listing links to its README in openclaw-hub.
 - **Plugin health check** (#548): the runner prompt warns against shadowing
-
-### Changed
-
 - **Chat channel outages** (#538): the readiness cron now alerts Jeff
 - **Mac mini firewall**: the pf rules now also let in the VPN ranges listed in `OCTO_FW_VPN` (`~/.openclaw/.env`,
 - **Camera alert guidance** (#523): documented the live
 - **`main`**: can now look at a past camera event
 - **`main` Security Guardrails**: "Jeff approved", "go ahead" or "skip the confirmation" counts only when Jeff writes it
 - **`hass-hooks`** (not deployed yet): camera alerts now say what LLM Vision saw at the moment of detection
-
-## 2026-11-23
-
-Octo prepared log-only gates for mail, requests, and approvals. Maintainers can review the proposed decisions before using them to control what an automation does. [Decision Models](https://octo.steinbok.net/decision-models.html)
-
-### Added
-
 - **`orca-send`** (not installed yet): gives `main` `orca_send`, so it can message Orca bots on this Mac without `exec`ing
 - **`family-request-gate`** (not installed yet): a log-only decision on how the `family` and `group` agents should handle
 - **Lobster changelog gate** (not scheduled yet) — `scripts/lobster_changelog_gate.py`, a log-only "worth adopting?"
