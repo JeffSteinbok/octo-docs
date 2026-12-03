@@ -21,7 +21,7 @@ Steward is a separate persona that maintains open-source repositories.
 
 ## Orca-Octo
 
-Orca-Octo takes Octo issues from triage through deployment. It dispatches implementation workers, arranges independent reviews, makes configuration changes in health-checked steps, and maintains the docs. The owner approves changes and authorizes any administrative action. Orca-Octo works through a GitHub bot account. Claw and Orca currently share that account. Dedicated GitHub identities for each robot are planned.
+Orca-Octo takes Octo issues from triage through deployment. It dispatches implementation workers, arranges independent reviews, makes configuration changes in health-checked steps, and maintains the docs. The owner approves changes and authorizes any administrative action. Orca-Octo works through a GitHub bot account. Claw and Orca currently share that account. Dedicated GitHub identities for each robot are planned. The Octo·Orca GitHub App tooling is staged for app creation and installation. The octo checkout has setup instructions in `scripts/github-app/README.md`.
 
 ## Octo·Dot
 
