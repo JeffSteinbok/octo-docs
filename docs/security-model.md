@@ -68,6 +68,11 @@ Existing agents declare their own exec mode and filesystem setting. Their tool a
 | root, coding | `full` |
 | external, family, finance, group, hass-hooks, hassonic, mail, mail-reader, partner, partner-mail, couple | `deny` |
 
+Main uses automation and session tools for status and limits shell calls to
+documented allowlisted commands. Finance uses its Monarch and workspace tools
+directly. Code Mode can report a failure under `exec` even when the failing call
+was to a non-shell tool.
+
 ## Partner agent
 
 The partner agent uses workspace-only file tools and a separate mailbox account.
