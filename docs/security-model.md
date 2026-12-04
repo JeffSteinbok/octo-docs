@@ -38,7 +38,9 @@ Calendar changes require direct consent from the calendar owner.
 [RFC 5545 access classification](https://www.rfc-editor.org/rfc/rfc5545.html#section-3.8.1.3)
 
 The couple agent is scoped to the two-person group. An inbound gate checks the
-current participants and sender before dispatch. It has its own workspace
+current participants and sender before dispatch. For unnamed groups, the pinned
+conversation ID can establish the group route when the hook's group flag is
+false. It has its own workspace
 and memory. Its sends target only the personal assistants’ pinned direct chats.
 Their replies to the couple agent target only the pinned group. Dedicated
 read-only tools let the two personal agents list and read family and couple
