@@ -7,29 +7,67 @@ has_children: true
 
 # Engineering Harness
 
-Octo turns recurring failures and operational drift into reviewed fixes. Scheduled checks collect evidence, findings become GitHub issues when they need action, and the owner approves which issues to work on. Octo·Orca coordinates implementation, independent review, and health-checked deployment. Discord carries progress, and the owner can answer in Orca or on a Discord approval card. Incidents also feed back into the checks, so the next rollout can catch the same failure earlier.
+Octo turns recurring failures and operational drift into reviewed fixes. Scheduled checks collect evidence, findings become GitHub issues when they need action, and the owner approves which issues to work on. Octo·Orca coordinates implementation, independent review, and health-checked deployment. The [Discord bridge](https://github.com/JeffSteinbok/orca-discord-bridge) carries progress, and the owner can answer in Orca or on a Discord approval card. Incidents also feed back into the checks, so the next rollout can catch the same failure earlier.
+
+<style>
+.harness-diagram .mermaid > svg {
+  width: 100%;
+  height: auto;
+}
+.harness-diagram-hint {
+  display: none;
+}
+@media (max-width: 50rem) {
+  .harness-diagram-hint {
+    display: block;
+  }
+}
+</style>
+
+<p class="harness-diagram-hint">Scroll the diagram horizontally for all four participants.</p>
+
+<div class="harness-diagram" markdown="1">
 
 ```mermaid
 ---
 config:
-  flowchart:
-    nodeSpacing: 22
+  sequence:
+    useMaxWidth: false
+    width: 115
+    actorMargin: 30
+    messageFontSize: 16
+    wrap: true
+    mirrorActors: false
 ---
-flowchart TB
-    subgraph Mac["Mac mini · macOS user"]
-        Claw["OpenClaw Gateway<br/>Agents, plugins, crons"]
-        Orca["Orca · Octo·Orca<br/>Codex / Claude workers"]
-        Claw -->|"orca_send<br/>Local Orca mail"| Orca
-        Orca -->|"Handoff:<br/>Local relay CLI"| Claw
+sequenceDiagram
+    accTitle: From GitHub issue to reviewed change
+    accDescr: The owner answers in Orca or on a Discord card. Orca verifies Discord replies and coordinates a fix before workers publish as the Octo Orca GitHub App.
+    participant G as GitHub
+    participant O as Octo·Orca
+    participant B as Discord bridge
+    actor U as Owner
+    G-->>O: Owner-approved issue
+    O->>O: Open item question
+    alt Orca Desktop or Mobile
+        U->>O: Answer on item
+    else Discord card
+        O->>B: Send pending ask
+        B->>U: Post card
+        U->>B: Click in Discord
+        B-->>O: Mail signed receipt
+        O->>B: Verify signed receipt
+        B-->>O: Verified choice
     end
-    subgraph Cloud["GitHub cloud"]
-        GitHub["GitHub<br/>Issues and commits"]
+    O->>O: Record owner decision
+    opt Owner approves
+        O->>O: Run fix, review and checks
+        O->>G: Publish as octo-orca[bot]
     end
-    Orca -->|"API / Git<br/>octo-orca[bot]"| GitHub
-    Claw -->|"API / Git<br/>octo-openclaw[bot]"| GitHub
 ```
 
-The Gateway runs `main`, `partner`, `couple`, `relay` and other agents alongside its plugins and scheduler. Octo·Orca runs in the Orca app, where it dispatches local Codex and Claude workers. Orca Desktop and Mobile give the Owner access to the same engineering queue. The Discord bridge runs as its own LaunchAgent and uses its own bot application. For the Mac’s MCP and webhook services, see the [ChatGPT Connector](mcp-chatgpt#chatgpt-into-openclaw).
+</div>
+
+Octo·Orca runs in the Orca app and dispatches local Codex and Claude workers. To hand a request to OpenClaw, Orca invokes the local OpenClaw CLI targeting the relay agent with a `Handoff:` first line. OpenClaw sends requests back through its `orca_send` plugin, which delivers Orca mail. See [Robots](harness/robots) for the handoff details and [ChatGPT Connector](mcp-chatgpt#chatgpt-into-openclaw) for the Mac’s MCP and webhook services.
 
 ## Weekly agent review
 
@@ -39,28 +77,7 @@ Every Sunday evening, the [agent-review skill](https://github.com/JeffSteinbok/o
 
 ## Discord approvals and GitHub identity
 
-Octo·Orca posts milestones and approval cards in Discord’s `#coding` channel, with one thread per issue or item. The owner can answer on the pending item in Orca Desktop or Mobile, or press a button on its Discord card. Both routes resolve the same Orca item decision. For Discord, Orca checks the bridge’s signed, non-audit receipt against the exact pending question before acting. See [Question and deploy approval](harness/robots#question-and-deploy-approval).
-
-```mermaid
----
-config:
-  flowchart:
-    nodeSpacing: 24
----
-flowchart TB
-    subgraph Mac["Mac mini · macOS user"]
-        Orca["Octo·Orca"]
-        Bridge["Discord bridge"]
-        Claw["OpenClaw<br/>Gateway"]
-        Orca <-->|"CLI / signed<br/>receipts"| Bridge
-    end
-    subgraph Cloud["Discord cloud"]
-        Coding["Engineering threads<br/>Octo·Orca app"]
-        Chat["Assistant chat<br/>OpenClaw app"]
-    end
-    Bridge <-->|"API / Gateway"| Coding
-    Claw <-->|"API / Gateway"| Chat
-```
+Octo·Orca uses the [Discord bridge](https://github.com/JeffSteinbok/orca-discord-bridge) to post milestones and approval cards in Discord’s `#coding` channel, with one thread per issue or item. The owner can answer on the pending item in Orca Desktop or Mobile, or press a button on its Discord card. Both routes resolve the same Orca item decision. For Discord, Orca checks the bridge’s signed, non-audit receipt against the exact pending question before acting. See [Question and deploy approval](harness/robots#question-and-deploy-approval).
 
 Workers make engineering writes through the Octo·Orca GitHub App. GitHub API requests and HTTPS Git pushes use short-lived installation tokens for `octo-orca[bot]`. OpenClaw’s GitHub issue tools and selected scheduled jobs use the separate `octo-openclaw[bot]` App. A separate upstream credential remains in use for OpenClaw project work as the legacy account is retired. Approval labels count when the timeline attributes them to the Owner’s GitHub account.
 

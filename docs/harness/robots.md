@@ -42,7 +42,7 @@ tool, which the `orca-send` plugin delivers to an allowlisted Orca bot. Orca-Oct
 answers a question with one `Answer:` turn in the relay, using the original
 subject. The guarded main-agent route is reserved for rollback.
 
-See the [Engineering Harness](../harness) for the deployment view and the two Discord apps.
+See the [Engineering Harness](../harness) for the issue-to-publish sequence, including both ways to answer an Orca item.
 
 ### Question and deploy approval
 
