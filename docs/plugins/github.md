@@ -17,6 +17,7 @@ Create, read, update, comment on, close and list GitHub issues.
   </thead>
   <tbody>
     <tr><td><code>token</code></td><td>string</td><td>Optional</td><td>GitHub personal access token or fine-grained token.</td></tr>
+    <tr><td><code>installationTokenCommand</code></td><td>string</td><td>Optional</td><td>Absolute executable path that prints a GitHub App installation token.</td></tr>
     <tr><td><code>upstreamToken</code></td><td>string</td><td>Optional</td><td>Token for upstream repo owners (defaults to GITHUB_UPSTREAM_TOKEN).</td></tr>
     <tr><td><code>upstreamOwners</code></td><td>string[]</td><td>Optional</td><td>Repo owners that use the upstream token (default: [&quot;openclaw&quot;]).</td></tr>
   </tbody>
@@ -69,7 +70,7 @@ Get a single GitHub issue by its number. Returns issue details including title, 
 
 ### `github_create_issue`
 
-Create a new issue in a GitHub repository. Acts as the OpenClaw bot account (GITHUB_TOKEN); openclaw/* repos use the separately configured upstream identity (GITHUB_UPSTREAM_TOKEN). Returns the issue number, URL, and state.
+Create a new issue in a GitHub repository. Uses the configured GitHub App or default token; openclaw/* repos use the separately configured upstream identity (GITHUB_UPSTREAM_TOKEN). Returns the issue number, URL, and state.
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
@@ -147,5 +148,6 @@ On the command line, each config field is read from an environment variable inst
 | Variable | Description |
 |----------|-------------|
 | `GITHUB_TOKEN` | GitHub personal access token or fine-grained token |
+| `GITHUB_INSTALLATION_TOKEN_COMMAND` | Absolute executable path that prints a GitHub App installation token |
 | `GITHUB_UPSTREAM_TOKEN` | Token for upstream repo owners (defaults to GITHUB_UPSTREAM_TOKEN) |
 | `GITHUB_UPSTREAM_OWNERS` | Repo owners that use the upstream token (default: ["openclaw"]) |
