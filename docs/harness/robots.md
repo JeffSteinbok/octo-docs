@@ -42,52 +42,44 @@ tool, which the `orca-send` plugin delivers to an allowlisted Orca bot. Orca-Oct
 answers a question with one `Answer:` turn in the relay, using the original
 subject. The guarded main-agent route is reserved for rollback.
 
-```mermaid
-flowchart TB
-    Orca["Orca-Octo"]
-    Relay["OpenClaw relay<br/>handoff-guard tool allowlist"]
-    Main["OpenClaw main"]
-    Bridge["orca-discord-bridge<br/>Separate Discord bot"]
-    Coding["Discord #coding<br/>Threads and approval cards"]
-    Owner["Owner"]
-
-    Orca <-->|"Handoff: or Answer: via relay CLI"| Relay
-    Orca -.->|"Guarded main route, rollback only"| Main
-    Main -->|"orca_send status or question"| Orca
-    Main --- ClawDiscord["OpenClaw's Discord bot"]
-    Orca <-->|"Milestones, cards and signed receipts"| Bridge
-    Bridge <--> Coding
-    Owner -->|"Decides on the Orca item"| Orca
-    Orca <-->|"Triage and push as GitHub App"| GitHub["GitHub issues and repository"]
-```
+See the [Engineering Harness](../harness) for the deployment view and the two Discord apps.
 
 ### Question and deploy approval
 
-A bot’s question or answer is a request. For deployment, the owner answers on
-the Orca item or chooses Approve on its Discord card. Orca verifies the signed
-receipt against the current pending ask before counting the card choice as
-an approval.
+Octo·Orca opens one pending question on an Orca item. The Owner can answer in Orca Desktop or Mobile, or use the matching Discord card with the Owner’s Discord account. A bot’s message can request a decision. Only an attributable owner response can supply it.
 
 ```mermaid
+---
+config:
+  sequence:
+    actorMargin: 20
+    width: 60
+    messageFontSize: 15
+    wrap: true
+    wrapPadding: 3
+    mirrorActors: false
+---
 sequenceDiagram
-    participant Main as OpenClaw main
-    participant Orca as Orca-Octo
-    participant Relay as OpenClaw relay
-    participant Discord as Discord bridge
-    actor Owner
-    Main->>Orca: orca_send question
-    Orca->>Relay: Answer: with original subject
-    Note over Orca,Relay: Bot messages carry requests
-    Orca->>Orca: Worker commits, independent review and local checks pass
-    Orca->>Orca: Push reviewed commit as GitHub App
-    Orca->>Discord: Post deploy approval card for current Orca item
-    Discord->>Owner: Show the card in Discord
-    Owner->>Discord: Choose Approve
-    Discord-->>Orca: Deliver signed decision receipt
-    Orca->>Orca: Verify owner choice and current pending ask
-    Orca->>Main: Run baseline health check, then hot reload
-    Orca->>Main: Wait for readiness and verify health
+    accTitle: Two ways to answer one Orca item
+    participant O as Orca
+    actor U as Owner
+    participant B as Bridge
+    O->>O: Open pending ask
+    alt Orca Desktop or Mobile
+        U->>O: Answer on item
+    else Discord card
+        O->>B: Card for this ask
+        B->>U: Post card in Discord
+        U->>B: Click in Discord
+        B->>B: Check owner and card
+        B-->>O: Mail signed receipt
+        O->>B: Verify against active ask
+        B-->>O: Verified choice only
+    end
+    O->>O: Record item decision
 ```
+
+For a Discord answer, Discord delivers the button event to the bridge. The bridge checks the clicking account and card before signing. Octo·Orca runs the bridge verifier against the item’s current question revision. The verifier checks the signature, expiration and single use. Only a valid, non-audit receipt for the active question can supply a decision. Hold pauses the work. On approval for a live change, Octo·Orca takes a health baseline, applies the approved change and verifies health, waiting for readiness if the change restarts a service.
 
 ## Trust model
 

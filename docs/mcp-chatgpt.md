@@ -15,35 +15,62 @@ tools. You need the WorkOS side set up first; see [WorkOS setup](mcp-workos).
 
 See [Robots](harness/robots) for Octo·Dot’s role and the shared approval rules.
 
-## How OpenClaw and OpenAI communicate
+## ChatGPT into OpenClaw
 
-OpenClaw’s Hassonic and external agents use GPT‑5.6 Luna through the OpenAI
-provider. GPT‑6 Astra is configured as a fallback for both agents and for
-agents that inherit the defaults, which start with Anthropic models. The
-OpenAI provider uses OpenClaw’s own runtime for these routes. Managed web
-search uses Codex Hosted Search. The Codex plugin runs each search in a
-short-lived Codex app-server turn, regardless of the calling agent’s model.
-
-ChatGPT connects as Octo·Dot. WorkOS AuthKit handles OAuth sign-in. The MCP
-bridge verifies the OAuth token and applies the registered client’s tool
-grants before routing a request to OpenClaw. The configured Home Assistant
-LLM Vision integration also calls OpenAI directly for camera analysis.
+ChatGPT connects as Octo·Dot. The Owner signs in to WorkOS AuthKit, and ChatGPT presents the access token over HTTPS MCP through Tailscale Funnel. The bridge checks the Owner’s account and applies grants for the verified OAuth client registration. The bridge uses its own paired device identity to reach the Gateway under the `external` tool policy.
 
 ```mermaid
 flowchart TB
-    subgraph Outbound["OpenClaw to OpenAI and Codex"]
-        Agents["OpenClaw agents"] <-->|"Primary or fallback inference"| Provider["OpenAI provider<br/>OpenClaw runtime"]
-        Provider <--> Models["OpenAI models"]
-        Agents <-->|"Managed web search"| AppServer["Codex app-server"]
-        AppServer <--> Search["Codex Hosted Search"]
-        Vision["Home Assistant LLM Vision"] <-->|"Frames and summaries"| Models
+    subgraph Cloud["Cloud services"]
+        Auth["WorkOS AuthKit"]
+        Chat["ChatGPT · Octo·Dot"]
+        Auth -->|"OAuth · Owner sign-in"| Chat
     end
+    subgraph Mac["Mac mini · macOS user"]
+        MCP["MCP bridge · LaunchAgent"]
+        Gateway["OpenClaw Gateway"]
+        MCP <-->|"WebSocket · paired device"| Gateway
+    end
+    Chat -->|"HTTPS MCP via Funnel<br/>OAuth client and user token"| MCP
+```
 
-    subgraph Inbound["ChatGPT to OpenClaw"]
-        Dot["ChatGPT · Octo·Dot"] <-->|"OAuth sign-in"| AuthKit["WorkOS AuthKit"]
-        Dot <-->|"MCP calls and results"| Bridge["MCP bridge<br/>Verify OAuth token and apply client tool grants"]
-        Bridge <-->|"Permitted tools under external policy"| Gateway["OpenClaw Gateway"]
+## Home Assistant into OpenClaw
+
+Home Assistant runs on a separate host. It sends notifications over the home network to the Mac’s webhook proxy. The proxy validates Home Assistant’s bearer credential and forwards the request with the Gateway’s hooks credential to the `hass-hooks` agent.
+
+```mermaid
+flowchart TB
+    subgraph Home["Home Assistant host"]
+        HA["Home Assistant"]
     end
+    subgraph Mac["Mac mini · macOS user"]
+        Proxy["Webhook proxy · LaunchAgent"]
+        Gateway["OpenClaw Gateway"]
+        Proxy -->|"HTTP · hooks credential"| Gateway
+    end
+    HA -->|"LAN HTTP · sender token"| Proxy
+```
+
+## OpenClaw and Home Assistant out to model services
+
+OpenClaw calls Anthropic and OpenAI using its configured provider credentials. Agents that inherit the defaults start with Anthropic. The Hassonic and `external` agents start with GPT‑5.6 Luna through OpenClaw’s OpenAI provider. GPT‑6 Astra is configured as a fallback. Managed web search runs through the Codex plugin in a short-lived local Codex app-server turn. Home Assistant’s LLM Vision integration makes HTTPS requests to OpenAI with its own integration key for camera analysis.
+
+```mermaid
+---
+config:
+  flowchart:
+    nodeSpacing: 24
+---
+flowchart TB
+    subgraph Mac["Mac mini"]
+        Gateway["OpenClaw Gateway"]
+    end
+    subgraph Cloud["Model services"]
+        Anthropic["Anthropic API"]
+        OpenAI["OpenAI"]
+    end
+    Gateway -->|"HTTPS<br/>Anthropic provider"| Anthropic
+    Gateway -->|"HTTPS<br/>OpenAI provider"| OpenAI
 ```
 
 ## Adding the server
