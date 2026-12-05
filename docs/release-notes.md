@@ -8,8 +8,8 @@ nav_order: 13
 
 ## Week of Nov 30 – Dec 6, 2026
 
-- Octo upgraded to OpenClaw 2026.12.3 on macOS. Its chat channels are iMessage, Discord, and Telegram. The WhatsApp integration has been retired.
-- The docs now offer two starting paths and describe the engineering workflow from weekly checks and incidents to independently reviewed fixes. [Engineering Harness](https://octo.steinbok.net/harness.html)
+- **OpenClaw 2026.12.3 on macOS.** Octo upgraded to OpenClaw 2026.12.3. Its chat channels are iMessage, Discord, and Telegram following the retirement of WhatsApp. [Agents & Channels](https://octo.steinbok.net/agents-channels.html)
+- **Two paths into the docs.** The homepage now has starting points for readers new to OpenClaw and readers who already run it. The Engineering Harness guide shows how weekly checks and incident findings become independently reviewed fixes. [Home](https://octo.steinbok.net/) · [Engineering Harness](https://octo.steinbok.net/harness.html)
 
 ## Earlier months
 

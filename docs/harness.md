@@ -10,7 +10,7 @@ has_children: true
 Octo turns recurring failures and operational drift into reviewed fixes. Scheduled checks collect evidence, findings become GitHub issues when they need action, and the owner approves which issues to work on. Octo·Orca coordinates implementation, independent review, and health-checked deployment. Discord carries progress and owner decisions, and the GitHub App records the bot’s work. Incidents also feed back into the checks, so the next rollout can catch the same failure earlier.
 
 ```mermaid
-flowchart LR
+flowchart TD
     A["Scheduled checks and incidents"] --> B["Findings and evidence"]
     B --> C["GitHub issue"]
     C --> D["Octo·Orca #coding thread and decision card"]
