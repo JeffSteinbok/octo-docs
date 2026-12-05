@@ -19,7 +19,7 @@ The probes are read-only except the remote-access smoke test, which sends reques
 
 | Area | Checks |
 |---|---|
-| Gateway | `/healthz`, `/startupz`, `/readyz` (agent databases, channels, plugin reload, event loop), `openclaw health`, CLI and Gateway versions match, stability bundles and memory pressure, listening ports |
+| Gateway | `/healthz`, `/startupz`, `/readyz` (agent databases, channels, plugin reload, event loop), `openclaw health`, CLI and Gateway versions match in the shell and under the Gateway process environment (`gw.command_cli_version`), stability bundles and memory pressure, listening ports |
 | Channels | Each enabled channel configured, running, connected and ready; the iMessage bridge process |
 | Hooks | `main` can never be run by a hook; the [remote-access smoke test](external-integrations#verifying-changes); webhook-proxy logs and the absence of the retired GitHub route |
 | Plugins | Enabled plugins loaded; degraded plugins or secret owners |
