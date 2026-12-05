@@ -26,7 +26,7 @@ GitHub Pages (Jekyll build + deploy)
 
 All the previous rendering code (bundle loading, page specs, prompt building,
 LLM generation, output formatting) was removed and lives in
-`octo:tools/docs/render/` instead.
+the upstream renderer instead.
 
 ---
 

@@ -118,7 +118,7 @@ Security is the most important aspect of this experiment — even above just hav
 ### 📬 Mail and calendar
 
 - **Mail read access** — Octo reads my personal Outlook inbox through the Microsoft Graph API (OAuth2). Mail is never fed to the model wholesale; Octo queries it on demand with structured API calls.
-- **Calendar access** — Octo reads my personal and family calendars through the Graph API, another family member's calendar through an ICS feed, and my work calendar through Exchange and the Graph API. The calendars are synced to Markdown files in memory every hour from 7 AM to 5 PM, and at midnight.
+- **Calendar access** — Octo reads my personal and family calendars through the Graph API, another family member's calendar through an ICS feed, and my work calendar through Exchange and the Graph API. The calendars are synced periodically to Markdown files in memory.
 - **Its own mailbox** — Octo has its own [Fastmail](https://www.fastmail.com) mailbox, which it uses to send mail on my behalf. The [Fastmail SSE service]({{ site.baseurl }}/services/fastmail-sse) watches that mailbox for incoming mail.
 
 ## 💰 Cost
@@ -129,7 +129,7 @@ Security is the most important aspect of this experiment — even above just hav
     - **Light context for agent jobs** — Scheduled jobs that do need an agent use `lightContext: true`, which leaves session history out of the context window and cuts input tokens on every run.
     - **Narrow tool lists** — Scheduled jobs set `toolsAllow` to just the tools they need, so an agent can't reach for an expensive one by accident.
     - **Small models for yes/no calls** — Yes/no judgment calls go to a small decision model ([TypeSafe AI](https://docs.openclaw.ai/plugins/typesafe)'s Jev) instead of a full chat model.
-- **Weekly cost report** — Every Monday at 5 AM Pacific, the root agent runs the [usage report skill](https://github.com/JeffSteinbok/openclaw-hub/tree/main/skills/usage-report). It parses OpenClaw's usage logs and posts a PDF report to Discord, broken down by agent, model and token type (input, output, cache read, cache write), with the split between scheduled and interactive runs, a daily trend, and a per-model table — enough to see where costs are climbing and why.
+- **Weekly cost report** — The root agent runs the [usage report skill](https://github.com/JeffSteinbok/openclaw-hub/tree/main/skills/usage-report). It parses OpenClaw's usage logs and posts a PDF report to Discord, broken down by agent, model and token type (input, output, cache read, cache write), with the split between scheduled and interactive runs, a daily trend, and a per-model table — enough to see where costs are climbing and why.
 - **Development with [Claude Code](https://claude.com/claude-code)** — All plugin and config development happens in Claude Code. At first I had Octo debug itself, but a separate Claude Code session turned out to be far better for development, reading logs and troubleshooting.
 
 ## 🔧 Self-improvement
@@ -140,4 +140,4 @@ Octo has a small but growing set of checks that look for its own drift and quali
 
 ---
 
-For how this site is built and published, see [About These Docs]({{ site.baseurl }}/about-docs). For what changed recently, see the [Release Notes]({{ site.baseurl }}/releases/latest).
+For how this site is built and published, see [About These Docs]({{ site.baseurl }}/about-docs). For what changed recently, see the [Release Notes]({{ site.baseurl }}/release-notes.html).

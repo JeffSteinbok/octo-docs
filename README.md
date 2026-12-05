@@ -21,7 +21,7 @@ The docs site is built across **two repos**:
 2. **`octo-docs` (this repo)** receives those rendered pages, scans them, and deploys the site
 
 > **Rendering moved upstream.** All page generation (bundle loading, page specs,
-> deterministic renderers) now lives in `octo` under `tools/docs/render/`. This
+> deterministic renderers) now lives in the private source repository. This
 > repo no longer contains any rendering code — it only receives and deploys.
 
 The public deploy pipeline never reads the private source repo directly. It only sees the rendered `docs-site` artifact.
@@ -68,7 +68,7 @@ The split is deliberate:
 
 ### 1. Private repo builds and renders the site
 
-When the source repo changes, its docs pipeline (`octo/.github/workflows/docs-bundle.yml`):
+When the source repo changes, its docs pipeline:
 
 - extracts structured facts from source files
 - removes or rejects private/sensitive data
@@ -102,10 +102,10 @@ That means the live site is always derived from:
 
 ### `octo`
 
-`octo/.github/workflows/docs-bundle.yml`
+The source repository’s docs-build workflow
 
 - extracts + sanitizes runtime facts
-- renders the final pages (`tools/docs/render/render_site.py`)
+- renders the final pages
 - uploads the `docs-site` artifact
 - dispatches `docs-site-ready` to `octo-docs`
 
@@ -170,5 +170,4 @@ This architecture keeps the public docs useful **without exposing the private re
 | `.github/workflows/secret-scan.yml` | TruffleHog secret scan |
 | `.github/workflows/jekyll-gh-pages.yml` | Jekyll build + GitHub Pages deploy |
 
-> Rendering code lives in the private `octo` repo under `tools/docs/`
-> (`extract/`, `sanitize/`, `render/`, `page_specs/`).
+> The private source repository contains the extractors, sanitizers, renderers, and page specs.
