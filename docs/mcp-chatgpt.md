@@ -15,6 +15,37 @@ tools. You need the WorkOS side set up first; see [WorkOS setup](mcp-workos).
 
 See [Robots](harness/robots) for Octo·Dot’s role and the shared approval rules.
 
+## How OpenClaw and OpenAI communicate
+
+OpenClaw’s Hassonic and external agents use GPT‑5.6 Luna through the OpenAI
+provider. GPT‑6 Astra is configured as a fallback for both agents and for
+agents that inherit the defaults, which start with Anthropic models. The
+OpenAI provider uses OpenClaw’s own runtime for these routes. Managed web
+search uses Codex Hosted Search. The Codex plugin runs each search in a
+short-lived Codex app-server turn, regardless of the calling agent’s model.
+
+ChatGPT connects as Octo·Dot. WorkOS AuthKit handles OAuth sign-in. The MCP
+bridge verifies the OAuth token and applies the registered client’s tool
+grants before routing a request to OpenClaw. The configured Home Assistant
+LLM Vision integration also calls OpenAI directly for camera analysis.
+
+```mermaid
+flowchart TB
+    subgraph Outbound["OpenClaw to OpenAI and Codex"]
+        Agents["OpenClaw agents"] <-->|"Primary or fallback inference"| Provider["OpenAI provider<br/>OpenClaw runtime"]
+        Provider <--> Models["OpenAI models"]
+        Agents <-->|"Managed web search"| AppServer["Codex app-server"]
+        AppServer <--> Search["Codex Hosted Search"]
+        Vision["Home Assistant LLM Vision"] <-->|"Frames and summaries"| Models
+    end
+
+    subgraph Inbound["ChatGPT to OpenClaw"]
+        Dot["ChatGPT · Octo·Dot"] <-->|"OAuth sign-in"| AuthKit["WorkOS AuthKit"]
+        Dot <-->|"MCP calls and results"| Bridge["MCP bridge<br/>Verify OAuth token and apply client tool grants"]
+        Bridge <-->|"Permitted tools under external policy"| Gateway["OpenClaw Gateway"]
+    end
+```
+
 ## Adding the server
 
 1. ChatGPT → Plugins → **+** → **Add custom MCP server**.
