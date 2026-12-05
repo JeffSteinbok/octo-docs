@@ -173,6 +173,14 @@ The script checks each live config against the saved candidate before replacing
 it and verifies the restored config and enabled state. Run healthcheck verify
 before releasing the lock.
 
+### Delivery carrier identification
+
+Camera Memory scopes the Amazon vest cue to the front doorbell and driveway.
+In a delivery context, a blue delivery vest or a black delivery vest with blue
+trim or highlights is enough to identify Amazon without a readable logo.
+The other carrier cues still require evidence beyond clothing color or a
+package alone.
+
 ### LLM Vision provider
 
 All six automations use the native OpenAI provider with `gpt-5.6-luna`,
