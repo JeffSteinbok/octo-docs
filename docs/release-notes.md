@@ -6,6 +6,8 @@ nav_order: 13
 
 # Release Notes
 
+[Subscribe (Atom)](release-notes.xml)
+
 ## Week of Nov 30 – Dec 6, 2026
 
 - **OpenClaw 2026.12.3 on macOS.** Octo upgraded to OpenClaw 2026.12.3. Its chat channels are iMessage, Discord, and Telegram following the retirement of WhatsApp. [Agents & Channels](https://octo.steinbok.net/agents-channels.html)

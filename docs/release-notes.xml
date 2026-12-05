@@ -1,0 +1,146 @@
+<?xml version='1.0' encoding='utf-8'?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Octo Release Notes</title>
+  <id>tag:octo.steinbok.net,2026-12-04:release-notes</id>
+  <author>
+    <name>Octo Docs</name>
+  </author>
+  <link rel="self" type="application/atom+xml" href="https://octo.steinbok.net/release-notes.xml" />
+  <link rel="alternate" type="text/html" href="https://octo.steinbok.net/release-notes.html" />
+  <updated>2026-12-04T20:38:30-08:00</updated>
+  <entry>
+    <title>Week of Nov 30 – Dec 6, 2026</title>
+    <id>tag:octo.steinbok.net,2026-12-04:release-notes/2026-11-30</id>
+    <updated>2026-12-04T20:38:30-08:00</updated>
+    <link rel="alternate" type="text/html" href="https://octo.steinbok.net/release-notes.html#week-of-nov-30--dec-6-2026" />
+    <content type="html">&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;OpenClaw 2026.12.3 on macOS.&lt;/strong&gt; Octo upgraded to OpenClaw 2026.12.3. Its chat channels are iMessage, Discord, and Telegram following the retirement of WhatsApp. &lt;a href="https://octo.steinbok.net/agents-channels.html"&gt;Agents &amp;amp; Channels&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Two paths into the docs.&lt;/strong&gt; The homepage now has starting points for readers new to OpenClaw and readers who already run it. The Engineering Harness guide shows how weekly checks and incident findings become independently reviewed fixes. &lt;a href="https://octo.steinbok.net/"&gt;Home&lt;/a&gt; · &lt;a href="https://octo.steinbok.net/harness.html"&gt;Engineering Harness&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+</content>
+  </entry>
+  <entry>
+    <title>Week of Nov 23 – 29, 2026</title>
+    <id>tag:octo.steinbok.net,2026-12-04:release-notes/2026-11-23</id>
+    <updated>2026-12-04T20:38:30-08:00</updated>
+    <link rel="alternate" type="text/html" href="https://octo.steinbok.net/releases/2026-11.html#week-of-nov-23--29-2026" />
+    <content type="html">&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Orca-Octo took over the engineering workflow.&lt;/strong&gt; It coordinates GitHub issue triage, implementation, independent review, and health-checked deployments. Guarded handoffs let it exchange requests and status with OpenClaw while the owner retains approval. &lt;a href="https://octo.steinbok.net/harness/robots.html"&gt;Robots&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Microsoft 365 across accounts.&lt;/strong&gt; Carapace Microsoft 365 1.5 added multi-account support, so one webhook service can handle push mail with per-account rules and scoped access. &lt;a href="https://github.com/JeffSteinbok/carapace-m365"&gt;Carapace Microsoft 365&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Ardia for agent browsing.&lt;/strong&gt; Octo replaced managed Chrome with Ardia. &lt;a href="https://github.com/ardia-browser/ardia"&gt;Ardia&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Connection Watch.&lt;/strong&gt; Related signs of unusual activity are grouped into one alert for review. &lt;a href="https://octo.steinbok.net/connection-watch.html"&gt;Connection Watch&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Camera annotations.&lt;/strong&gt; Agents can mark objects or areas on Home Assistant captures and return the annotated image. &lt;a href="https://octo.steinbok.net/plugins.html"&gt;Plugin Catalog&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+</content>
+  </entry>
+  <entry>
+    <title>Week of Nov 16 – 22, 2026</title>
+    <id>tag:octo.steinbok.net,2026-12-04:release-notes/2026-11-16</id>
+    <updated>2026-12-04T20:38:30-08:00</updated>
+    <link rel="alternate" type="text/html" href="https://octo.steinbok.net/releases/2026-11.html#week-of-nov-16--22-2026" />
+    <content type="html">&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Selective mail summaries.&lt;/strong&gt; The unhandled-mail gate began surfacing important Outlook messages that matched no existing rule. &lt;a href="https://octo.steinbok.net/decision-models.html"&gt;Decision Models&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Camera alert decisions restored.&lt;/strong&gt; Hass Alert Gate resumed evaluating automated camera events after an OpenClaw upgrade. &lt;a href="https://octo.steinbok.net/plugins/hass-alert-gate.html"&gt;Hass Alert Gate&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+</content>
+  </entry>
+  <entry>
+    <title>Week of Nov 2 – 8, 2026</title>
+    <id>tag:octo.steinbok.net,2026-12-04:release-notes/2026-11-02</id>
+    <updated>2026-12-04T20:38:30-08:00</updated>
+    <link rel="alternate" type="text/html" href="https://octo.steinbok.net/releases/2026-11.html#week-of-nov-2--8-2026" />
+    <content type="html">&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Previewing decisions.&lt;/strong&gt; Octo began evaluating unmatched mail in log-only mode and expanded the heartbeat gate to include failed plugin health checks. &lt;a href="https://octo.steinbok.net/decision-models.html"&gt;Decision Models&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+</content>
+  </entry>
+  <entry>
+    <title>Week of Oct 26 – Nov 1, 2026</title>
+    <id>tag:octo.steinbok.net,2026-12-04:release-notes/2026-10-26</id>
+    <updated>2026-12-04T20:38:30-08:00</updated>
+    <link rel="alternate" type="text/html" href="https://octo.steinbok.net/releases/2026-10.html#week-of-oct-26--31-2026" />
+    <content type="html">&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Authenticated MCP access.&lt;/strong&gt; Other assistants can connect to Octo over MCP using WorkOS OAuth and call tools within their assigned scope. &lt;a href="https://octo.steinbok.net/mcp.html"&gt;Octo MCP&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Decision gates for mail and cameras.&lt;/strong&gt; Octo began using a gate to reduce routine camera alerts after a log-only trial. The Mail Notify Gate also entered log-only evaluation, so maintainers could compare its proposed decisions with existing mail rules. &lt;a href="https://octo.steinbok.net/decision-models.html"&gt;Decision Models&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Rollout health checks.&lt;/strong&gt; Maintainers can declare the expected effects of a system change, then compare before and after snapshots to spot regressions. &lt;a href="https://octo.steinbok.net/healthcheck.html"&gt;Health Check&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+</content>
+  </entry>
+  <entry>
+    <title>Week of Oct 19 – 25, 2026</title>
+    <id>tag:octo.steinbok.net,2026-12-04:release-notes/2026-10-19</id>
+    <updated>2026-12-04T20:38:30-08:00</updated>
+    <link rel="alternate" type="text/html" href="https://octo.steinbok.net/releases/2026-10.html#week-of-oct-19--25-2026" />
+    <content type="html">&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Octo moved to macOS.&lt;/strong&gt; The service catalog now reflects the macOS setup and points to the background services that make it work. &lt;a href="https://octo.steinbok.net/services.html"&gt;Service Catalog&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+</content>
+  </entry>
+  <entry>
+    <title>Week of Oct 12 – 18, 2026</title>
+    <id>tag:octo.steinbok.net,2026-12-04:release-notes/2026-10-12</id>
+    <updated>2026-12-04T20:38:30-08:00</updated>
+    <link rel="alternate" type="text/html" href="https://octo.steinbok.net/releases/2026-10.html#week-of-oct-12--18-2026" />
+    <content type="html">&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;OpenClaw and Carapace upgrades.&lt;/strong&gt; Octo moved to OpenClaw 2026.10.4 and Carapace Plugin SDK 3. The SDK moved structured tool results to &lt;code&gt;details&lt;/code&gt;, and the open-source Microsoft 365 plugin took over Outlook mail and calendar access. &lt;a href="https://github.com/JeffSteinbok/carapace-plugin-sdk"&gt;Carapace Plugin SDK&lt;/a&gt; · &lt;a href="https://github.com/JeffSteinbok/carapace-m365"&gt;Carapace Microsoft 365&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Hassonic controls.&lt;/strong&gt; A dedicated agent handles the app's home-control requests. Hass Guard limits the actions it can use and checks decisions against a safety model. &lt;a href="https://octo.steinbok.net/hassonic.html"&gt;Hassonic&lt;/a&gt; · &lt;a href="https://octo.steinbok.net/plugins/hass-guard.html"&gt;Hass Guard&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Resilient scheduled jobs.&lt;/strong&gt; Calendar refreshes keep the last good snapshot when a source fails, and repeated job failures trigger an alert. &lt;a href="https://octo.steinbok.net/scheduled-tasks.html"&gt;Scheduled Tasks&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+</content>
+  </entry>
+  <entry>
+    <title>Week of Jul 13 – 19, 2026</title>
+    <id>tag:octo.steinbok.net,2026-12-04:release-notes/2026-07-13</id>
+    <updated>2026-12-04T20:38:30-08:00</updated>
+    <link rel="alternate" type="text/html" href="https://octo.steinbok.net/releases/2026-07.html#week-of-jul-13--19-2026" />
+    <content type="html">&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Engineering Harness.&lt;/strong&gt; Octo introduced a workflow that turns operational findings into GitHub issues and takes fixes through planning, implementation, and review. &lt;a href="https://octo.steinbok.net/harness.html"&gt;Engineering Harness&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+</content>
+  </entry>
+  <entry>
+    <title>Week of Jul 6 – 12, 2026</title>
+    <id>tag:octo.steinbok.net,2026-12-04:release-notes/2026-07-06</id>
+    <updated>2026-12-04T20:38:30-08:00</updated>
+    <link rel="alternate" type="text/html" href="https://octo.steinbok.net/releases/2026-07.html#week-of-jul-6--12-2026" />
+    <content type="html">&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Plugin metadata validation.&lt;/strong&gt; Invalid plugin manifests now fail the docs build, so maintainers can fix malformed catalog entries before publication. &lt;a href="https://octo.steinbok.net/about-docs.html"&gt;About These Docs&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+</content>
+  </entry>
+  <entry>
+    <title>Week of Jun 29 – Jul 5, 2026</title>
+    <id>tag:octo.steinbok.net,2026-12-04:release-notes/2026-06-29</id>
+    <updated>2026-12-04T20:38:30-08:00</updated>
+    <link rel="alternate" type="text/html" href="https://octo.steinbok.net/releases/2026-07.html#week-of-jul-1--5-2026" />
+    <content type="html">&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Public docs previews.&lt;/strong&gt; Octo began rendering and validating the full site in the same build, so maintainers can preview the pages before publishing. &lt;a href="https://octo.steinbok.net/about-docs.html"&gt;About These Docs&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Home Assistant dashboards.&lt;/strong&gt; OpenClaw Hub added tools to read and write Lovelace dashboard configuration. &lt;a href="https://github.com/JeffSteinbok/openclaw-hub"&gt;OpenClaw Hub&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+</content>
+  </entry>
+  <entry>
+    <title>Week of Jun 1 – 7, 2026</title>
+    <id>tag:octo.steinbok.net,2026-12-04:release-notes/2026-06-01</id>
+    <updated>2026-12-04T20:38:30-08:00</updated>
+    <link rel="alternate" type="text/html" href="https://octo.steinbok.net/releases/2026-06.html#week-of-jun-1--7-2026" />
+    <content type="html">&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Read-only Obsidian search.&lt;/strong&gt; Agents can search notes by text or tag, read recent notes, and follow backlinks. &lt;a href="https://octo.steinbok.net/plugins.html"&gt;Plugin Catalog&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Threaded Fastmail replies.&lt;/strong&gt; The Fastmail plugin can send replies that stay in the original mail thread. &lt;a href="https://github.com/JeffSteinbok/openclaw-hub"&gt;OpenClaw Hub&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Carapace Plugin SDK.&lt;/strong&gt; The initial SDK release gave OpenClaw plugin authors a way to generate command-line tools and discover tool contracts. &lt;a href="https://github.com/JeffSteinbok/carapace-plugin-sdk"&gt;Carapace Plugin SDK&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+</content>
+  </entry>
+  <entry>
+    <title>Week of May 4 – 10, 2026</title>
+    <id>tag:octo.steinbok.net,2026-12-04:release-notes/2026-05-04</id>
+    <updated>2026-12-04T20:38:30-08:00</updated>
+    <link rel="alternate" type="text/html" href="https://octo.steinbok.net/releases/2026-05.html#week-of-may-4--10-2026" />
+    <content type="html">&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Package tracking from mail.&lt;/strong&gt; Mail actions can register shipments from email. The tracking plugin includes USPS, FedEx, and UPS lookups and lets external providers override the defaults. &lt;a href="https://octo.steinbok.net/services/fastmail-sse.html"&gt;Fastmail SSE&lt;/a&gt; · &lt;a href="https://github.com/JeffSteinbok/openclaw-hub"&gt;OpenClaw Hub&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Generated plugin CLIs.&lt;/strong&gt; Plugin authors can generate command-line tools from plugin metadata. Octo used them to run scheduled calendar refreshes without a model call. &lt;a href="https://octo.steinbok.net/clis.html"&gt;CLI Tools&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;HTML-to-PDF plugin.&lt;/strong&gt; OpenClaw Hub added PDF rendering as an agent tool. &lt;a href="https://github.com/JeffSteinbok/openclaw-hub"&gt;OpenClaw Hub&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+</content>
+  </entry>
+</feed>

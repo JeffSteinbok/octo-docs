@@ -25,6 +25,8 @@ The pipeline runs when a push to `main` changes something the site is built from
 The separate Orca-Octo changelog automation runs Mondays at 8 a.m. Pacific
 and prepares curated public release notes. The same push-triggered pipeline
 publishes those notes when their source changes land on `main`.
+It also generates the public [Release Notes Atom feed](https://octo.steinbok.net/release-notes.xml)
+from the same highlights.
 
 There is **no LLM in the pipeline**. Every step is deterministic, version-controlled and tested.
 
