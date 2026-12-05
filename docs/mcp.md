@@ -18,7 +18,7 @@ judgment goes to a deliberately limited OpenClaw agent, `external`.
 
 The server is [mcp-bridge](services/mcp-bridge), a generic service in
 [openclaw-hub](https://github.com/JeffSteinbok/openclaw-hub/tree/main/services/mcp-bridge). Octo's tools are a JSON
-file in this repo (`config/mcp-bridge/tools.json`), so you can run the same bridge with your own tools; see
+file. To define your own tools, see
 [Build your own](#build-your-own). Two companion pages cover setup: [WorkOS setup](mcp-workos) (the sign-in side) and
 [ChatGPT connector](mcp-chatgpt) (adding the server in ChatGPT, and troubleshooting).
 
@@ -96,7 +96,7 @@ Outside assistants act as `external`, not Octo's main agent, even though the Dot
 - **Privacy.** Whatever Octo answers with goes into OpenAI's systems. A narrow agent keeps that narrow: no mail, no
   finances, no memory of other conversations.
 - **Widening is deliberate.** Giving outside assistants something new (say, mail summaries) means adding a tool to
-  `external` and a few lines to `tools.json`, a reviewable change, rather than handing over everything and trying to
+  `external` and an entry in the bridge’s tool configuration, a reviewable change, rather than handing over everything and trying to
   claw it back.
 
 `external` has `hass_state_get`, `hass_state_list`, `hass_service_call` (under Hass Guard, like [Hassonic](hassonic)), and read
@@ -117,7 +117,7 @@ Three layers, each with one job:
 The bridge is **trusted local software**, in the same class as a Control UI session on the Mac mini. It's paired with
 the Gateway as its own device with the `operator.read` and `operator.write` scopes. In OpenClaw those scopes are broad:
 they also allow messaging any agent, invoking any tool and sending to any target. The bridge's code only uses what
-`tools.json` defines, but if the bridge process itself were compromised, the rest would be reachable. Two OpenClaw
+the bridge configuration defines, but if the bridge process itself were compromised, the rest would be reachable. Two OpenClaw
 features would narrow that, and neither is available to a device yet:
 
 - **Per-device agent restrictions.** OpenClaw's named roles can limit which agents a caller reaches, but only for
@@ -137,7 +137,7 @@ OpenClaw command.
 ## What the server checks
 
 Starting with mcp-bridge 0.3.2, the bridge uses the verified token's `client_id` to select grants from `clientTools`
-in `config/mcp-bridge/tools.json`. OctoDot has access to all six tools above.
+in the bridge’s tool configuration. OctoDot has access to all six tools above.
 Authenticated clients with an unlisted or missing client ID can list and call
 only `ping`. Calls to other tools are refused and logged with the client ID.
 Grants follow the OAuth client registration across devices. The WorkOS user

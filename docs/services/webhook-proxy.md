@@ -9,7 +9,7 @@ nav_order: 3
 
 > **Source:** [openclaw-hub/services/webhook-proxy](https://github.com/JeffSteinbok/openclaw-hub/tree/main/services/webhook-proxy)
 
-Auth-validating proxy between the outside world and OpenClaw's hooks endpoint. Each route checks the sender's own credential (an HMAC-SHA256 signature or a per-sender token), optionally drops events that shouldn't wake an agent, and forwards the rest to the Gateway with the hooks token added, so no external sender ever holds the real hooks token. On the Mac mini it runs from the LaunchAgent `com.octo.openclaw.webhook-proxy` (backed up in `config/macos/launchd/`).
+Auth-validating proxy between the outside world and OpenClaw's hooks endpoint. Each route checks the sender's own credential (an HMAC-SHA256 signature or a per-sender token), optionally drops events that shouldn't wake an agent, and forwards the rest to the Gateway with the hooks token added, so no external sender ever holds the real hooks token. On the Mac mini it runs from the LaunchAgent `com.octo.openclaw.webhook-proxy`.
 
 ## Features
 
@@ -32,19 +32,7 @@ Tailscale Funnel sends Microsoft Graph change notifications on `/m365/webhook` d
 
 ## Install
 
-```bash
-
-## Build the service
-cd ~/git/openclaw-hub/services/webhook-proxy
-npm ci && npm run build && npm test
-
-## macOS: install the LaunchAgent
-cp ~/git/octo/config/macos/launchd/com.octo.openclaw.webhook-proxy.plist ~/Library/LaunchAgents/
-launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.octo.openclaw.webhook-proxy.plist
-launchctl print gui/$(id -u)/com.octo.openclaw.webhook-proxy
-```
-
-Funnel mounts `/hooksproxy` and forwards to the proxy over HTTP on IPv4 loopback, port 18792. Funnel changes need the Tailscale operator; see `config/tailscale/restore-funnel.sh` and the `apply-step-*.sh` scripts.
+Use the [public Webhook Proxy setup guide](https://github.com/JeffSteinbok/openclaw-hub/tree/main/services/webhook-proxy) to build and configure the service. Octo runs it as a macOS LaunchAgent and forwards its Funnel mount to the proxy on loopback.
 
 ## Logs
 
@@ -61,7 +49,7 @@ Each request logs its route, auth result, filter decision and the Gateway's resp
 2. Add the secret to `~/.openclaw/secrets/webhook-proxy.env`.
 3. Restart: `launchctl kickstart -k gui/$(id -u)/com.octo.openclaw.webhook-proxy`.
 4. The existing `/hooksproxy` Funnel mount already covers new routes; no Funnel change is needed.
-5. Add a rejection check for the route to `scripts/smoke-remote-access.sh`.
+5. Verify that the route rejects unauthenticated requests.
 
 
 Health checks send intentional authentication rejections directly over loopback. The proxy annotates a

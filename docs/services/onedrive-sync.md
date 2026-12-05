@@ -61,24 +61,7 @@ systemctl --user restart onedrive
 
 ### Watchdog (planned)
 
-To avoid restarting by hand, a watchdog timer is planned. Its files are in this repo:
-
-- `scripts/onedrive-watchdog.sh`: the watchdog script
-- `scripts/systemd/onedrive-watchdog.service`: oneshot service unit
-- `scripts/systemd/onedrive-watchdog.timer`: 5-minute timer unit
-
-Deploy with:
-
-```bash
-cp scripts/onedrive-watchdog.sh ~/.config/onedrive/watchdog.sh
-chmod +x ~/.config/onedrive/watchdog.sh
-cp scripts/systemd/onedrive-watchdog.service ~/.config/systemd/user/
-cp scripts/systemd/onedrive-watchdog.timer ~/.config/systemd/user/
-systemctl --user daemon-reload
-systemctl --user enable --now onedrive-watchdog.timer
-```
-
-The script restarts the service if it finds 5 or more `itemNotFound` errors in the last 2 minutes, and logs to `~/.config/onedrive/watchdog.log`.
+A planned watchdog would use a systemd user timer to detect repeated `itemNotFound` errors and restart the sync service.
 
 ### cURL HTTP/2 warning
 

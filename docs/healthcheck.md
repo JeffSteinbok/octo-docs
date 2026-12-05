@@ -7,16 +7,9 @@ nav_order: 2
 
 # 🩺 Health Check
 
-`scripts/healthcheck.py` is a regression check for changes to the running system. Large changes to Octo are made as a series of small, named **steps**; the health check snapshots the system before a step, probes it again afterwards, and reports everything that changed without being declared. A step that breaks something is caught before the next one lands, while it is still easy to undo. It is part of the [Engineering Harness](harness).
+The health check is a regression check for changes to the running system. Large changes to Octo are made as a series of small, named **steps**; the health check snapshots the system before a step, probes it again afterwards, and reports everything that changed without being declared. A step that breaks something is caught before the next one lands, while it is still easy to undo. It is part of the [Engineering Harness](harness).
 
-```bash
-scripts/healthcheck.py baseline --step <step>     # before the change
-
-## ... make the change ...
-scripts/healthcheck.py verify --step <step>       # after: GO or NO-GO
-scripts/healthcheck.py wait-ready --step <step>   # after any Gateway restart
-scripts/healthcheck.py probes                     # list the probes
-```
+Take a baseline before the change and verify against it afterward. If a Gateway restart is required, wait for readiness before verifying.
 
 `verify` exits 0 for GO, 1 for NO-GO, and 2 if the tool itself fails. Add `--strict` to treat warnings as NO-GO.
 
@@ -34,7 +27,7 @@ scripts/healthcheck.py probes                     # list the probes
 | Cron | Scheduler on; job errors, especially agent-database admission failures; overdue jobs; failed runs since the baseline |
 | Services | LaunchAgents running, plist hashes, program arguments, env key names; the Glances API; the Ardia control socket when the pilot is enabled; the OneDrive app (vault sync); service log errors since the baseline |
 | Config | `openclaw.json` hash and a redacted copy; env files as key names and value lengths only; service configs |
-| Tailscale Funnel | Tailnet up; Funnel routes, and drift from the committed `config/tailscale/funnel.json` |
+| Tailscale Funnel | Tailnet up; Funnel routes, and drift from the declared route inventory |
 | Devices | Paired devices, admin count, pending requests, nodes |
 | Logs | New Gateway log lines since the baseline, matched against known failure signatures |
 
@@ -50,11 +43,7 @@ scripts/healthcheck.py probes                     # list the probes
 | soft | A change worth a warning, such as a laptop node going to sleep | WARN |
 | undeclared | Anything else that changed, appeared or disappeared | FAIL |
 
-Each step declares what it is supposed to change in `config/healthcheck/steps/<step>.json`, including whether a Gateway or service restart is expected. Known findings that predate the step live in `config/healthcheck/accepted.json`.
-
-## Main file reads
-
-Use the `main-fs-guard` step to deploy the Main Filesystem Guard. Take a baseline before installation. Plugin installation triggers a Gateway hot reload, so use `scripts/healthcheck.py wait-ready --step main-fs-guard --timeout 180 --no-verify` before running full verification. Check the declared workspace, outside and denied reads. Use `~/.openclaw/logs/main-fs-guard.jsonl` to identify which read-only roots `main` still uses before moving to `tools.fs.workspaceOnly`.
+Each step declares its expected changes, including whether a restart is expected. Known findings can be recorded before the step.
 
 ## After a restart
 
@@ -95,5 +84,5 @@ accepted them. Losing the state file can cause a duplicate alert per audience.
 The heartbeat gate reads the same file for channel-health context. The readiness
 cron owns alert delivery.
 
-Use `python3 scripts/readiness_check.py --dry-run` to read live status and see
+The readiness checker’s dry run shows
 which sends are due without sending messages or updating state.

@@ -13,7 +13,7 @@ Octo is one assistant persona with one owner and three bodies. Each body runs in
 
 | Body | Runtime and role |
 |---|---|
-| **Octo·Claw** | OpenClaw runs the day-to-day assistant. Its agents, plugins and configuration live under `agents/`, `plugins/` and `config/`. |
+| **Octo·Claw** | OpenClaw runs the day-to-day assistant. See [Agents & Channels](../agents-channels) for how Octo’s assistants are set up. |
 | **Octo·Orca** | Orca-Octo is an [Orca](https://github.com/stablyai/orca) bot that handles engineering for Octo. Its setup is backed up in this repo under `robots/orca/`. |
 | **Octo·Dot** | ChatGPT connects to Claw through the OAuth-protected MCP bridge. See the [ChatGPT Connector](../mcp-chatgpt). |
 
@@ -21,9 +21,9 @@ Steward is a separate persona that maintains open-source repositories.
 
 ## Orca-Octo
 
-Orca-Octo takes Octo issues from triage through deployment. It dispatches implementation workers, arranges independent reviews, makes configuration changes in health-checked steps, and maintains the docs. The owner approves changes and authorizes any administrative action. The Octo·Orca GitHub App identity is used for engineering writes.
+Orca-Octo takes Octo issues from triage through deployment. It dispatches implementation workers, arranges independent reviews, makes configuration changes in health-checked steps, and maintains the docs. The owner approves changes and authorizes any administrative action. The Octo·Orca GitHub App identity is used for engineering writes. See [GitHub’s guide to installation access tokens](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-an-installation-access-token-for-a-github-app).
 
-The backlog sweep picks up `orca:approved` only when the approval came from the owner. Octo·Orca claims work with `orca:in-progress`, uses `orca:needs-human` for issues that need a decision, and honors `orca:skip`. Larger changes get a written plan on the Orca item for the owner’s approval before implementation. A worker commits locally, an independent reviewer checks the commit, and local checks must pass before pushing. Live changes require separate approval and health checks. Milestones go to one Discord #coding thread per issue through the Octo·Orca bridge. See the [retired Issue Lifecycle](issue-lifecycle) for the migration and rollback.
+The backlog sweep picks up `orca:approved` only when the approval came from the owner. Octo·Orca claims work with `orca:in-progress`, uses `orca:needs-human` for issues that need a decision, and honors `orca:skip`. Larger changes get a written plan on the Orca item for the owner’s approval before implementation. A worker commits locally, an independent reviewer checks the commit, and local checks must pass before pushing. Live changes require separate approval and health checks. Milestones go to one Discord #coding thread per issue through the Octo·Orca bridge. Orca-Octo replaced the old issue lifecycle workflow.
 
 ## Octo·Dot
 

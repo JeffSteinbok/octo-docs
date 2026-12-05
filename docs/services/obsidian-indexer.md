@@ -7,7 +7,7 @@ nav_order: 2
 
 # Obsidian Vault Indexer
 
-Long-running service that watches the Obsidian vault and keeps a SQLite full-text search index (FTS5) of it up to date, so the [`carapace-obsidian`](https://github.com/JeffSteinbok/carapace-obsidian) plugin can search notes without reading every file. On the Mac mini it runs from the LaunchAgent `com.octo.openclaw.obsidian-indexer` (backed up in `config/macos/launchd/`).
+Long-running service that watches the Obsidian vault and keeps a SQLite full-text search index (FTS5) of it up to date, so the [`carapace-obsidian`](https://github.com/JeffSteinbok/carapace-obsidian) plugin can search notes without reading every file. On the Mac mini it runs from the LaunchAgent `com.octo.openclaw.obsidian-indexer`.
 
 ## Features
 

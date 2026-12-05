@@ -6,7 +6,7 @@ nav_order: 7
 
 # Services
 
-Services are long-running background programs that run alongside the Gateway and keep work going between conversations, such as watching mail, receiving webhooks or indexing notes. On the Mac mini, the services Octo runs itself start from LaunchAgents kept in this repo under `config/macos/launchd/`, and write their logs to `~/Library/Logs/`. Third-party services link to their own docs.
+Services are long-running background programs that run alongside the Gateway and keep work going between conversations, such as watching mail, receiving webhooks or indexing notes. On the Mac mini, the services Octo runs itself start from LaunchAgents and write their logs to `~/Library/Logs/`. Third-party services link to their own docs.
 
 ## Service Summary
 
@@ -48,7 +48,7 @@ Watches OpenClaw's config file, `openclaw.json`, and brings the Gateway back if 
 
 ## 📡 FastMail SSE Service
 
-Watches Octo's FastMail mailbox (`openclaw@`) in real time and runs each new message through [Carapace Mail Runtime](https://github.com/JeffSteinbok/carapace-mail-runtime) rules: send a notification, pick up package tracking numbers, or hand a self-sent command to an agent. Rules match plainly on account, sender and subject, so no AI looks at a message unless a rule's gate or action asks for it. On the Mac mini it runs from the LaunchAgent `com.octo.openclaw.fastmail-sse` (backed up in `config/macos/launchd/`).
+Watches Octo’s Fastmail mailbox in real time and runs each new message through [Carapace Mail Runtime](https://github.com/JeffSteinbok/carapace-mail-runtime) rules: send a notification, pick up package tracking numbers, or hand a self-sent command to an agent. Rules match plainly on account, sender and subject, so no AI looks at a message unless a rule's gate or action asks for it. On the Mac mini it runs from the LaunchAgent `com.octo.openclaw.fastmail-sse`.
 
 ### Key Features
 
@@ -73,7 +73,7 @@ Watches Octo's FastMail mailbox (`openclaw@`) in real time and runs each new mes
 
 ## 🌉 MCP Bridge
 
-The OAuth-protected MCP server behind the Octo MCP, which lets other agents, such as OctoDot in ChatGPT, use Octo through a few tools defined in `config/mcp-bridge/tools.json`. Every request needs a WorkOS AuthKit access token for the owner's account, checked before the request body is read. On the Mac mini it runs from the LaunchAgent `com.octo.openclaw.mcp-bridge` (backed up in `config/macos/launchd/`).
+The OAuth-protected MCP server behind the Octo MCP, which lets other agents, such as OctoDot in ChatGPT, use Octo through a few tools defined in its tool configuration. Every request needs a WorkOS AuthKit access token for the owner's account, checked before the request body is read. On the Mac mini it runs from the LaunchAgent `com.octo.openclaw.mcp-bridge`.
 
 ### Key Features
 
@@ -91,7 +91,7 @@ The OAuth-protected MCP server behind the Octo MCP, which lets other agents, suc
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `MCP_BRIDGE_TOOLS` | Yes | Tool definitions file (`~/git/octo/config/mcp-bridge/tools.json`) |
+| `MCP_BRIDGE_TOOLS` | Yes | Path to your tool definitions file |
 | `MCP_BRIDGE_RESOURCE` | Yes | Public MCP URL (`https://<funnel-host>/mcp`); must equal the WorkOS resource indicator |
 | `MCP_BRIDGE_ISSUER` | Yes | AuthKit domain, exactly as in tokens' `iss |
 | `MCP_BRIDGE_ALLOWED_SUBJECTS` | No | WorkOS user IDs allowed in; empty means nobody gets in |
@@ -100,7 +100,7 @@ The OAuth-protected MCP server behind the Octo MCP, which lets other agents, suc
 
 ## 📝 Obsidian Vault Indexer
 
-Long-running service that watches the Obsidian vault and keeps a SQLite full-text search index (FTS5) of it up to date, so the [`carapace-obsidian`](https://github.com/JeffSteinbok/carapace-obsidian) plugin can search notes without reading every file. On the Mac mini it runs from the LaunchAgent `com.octo.openclaw.obsidian-indexer` (backed up in `config/macos/launchd/`).
+Long-running service that watches the Obsidian vault and keeps a SQLite full-text search index (FTS5) of it up to date, so the [`carapace-obsidian`](https://github.com/JeffSteinbok/carapace-obsidian) plugin can search notes without reading every file. On the Mac mini it runs from the LaunchAgent `com.octo.openclaw.obsidian-indexer`.
 
 ### Key Features
 
@@ -138,7 +138,7 @@ _No environment variables required._
 
 ## 🪝 Webhook Proxy
 
-Auth-validating proxy between the outside world and OpenClaw's hooks endpoint. Each route checks the sender's own credential (an HMAC-SHA256 signature or a per-sender token), optionally drops events that shouldn't wake an agent, and forwards the rest to the Gateway with the hooks token added, so no external sender ever holds the real hooks token. On the Mac mini it runs from the LaunchAgent `com.octo.openclaw.webhook-proxy` (backed up in `config/macos/launchd/`).
+Auth-validating proxy between the outside world and OpenClaw's hooks endpoint. Each route checks the sender's own credential (an HMAC-SHA256 signature or a per-sender token), optionally drops events that shouldn't wake an agent, and forwards the rest to the Gateway with the hooks token added, so no external sender ever holds the real hooks token. On the Mac mini it runs from the LaunchAgent `com.octo.openclaw.webhook-proxy`.
 
 ### Key Features
 

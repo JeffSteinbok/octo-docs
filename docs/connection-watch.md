@@ -41,26 +41,6 @@ After verifying a change, use the exact value from its source. The accepted kind
 For a synthetic alert, run `--dry-run --fixture FILE` with JSON containing `source` (`gateway`, `bridge`, or `webhook`) and a single `line` using the corresponding log format. The command prints the alert and leaves the checkpoint untouched.
 
 
-## Register the hourly cron
+## Scheduled checks
 
-Acquire the live-change lock with `mkdir ~/.openclaw/healthcheck/live-change.lock`. Run `python3 scripts/healthcheck.py baseline --step connection-watch` before applying changes. Install the script at a stable absolute path and initialize its baseline before registering. Read the owner iMessage address from the main `partner-calendar-fetch` failure alert and use it as the `OWNER_IMESSAGE` fallback. Set `JOB_ARGV` to a JSON array containing the absolute Python executable and watcher script paths, followed by `--owner-imessage`, the owner address, and `--bridge-client-log` for a bridge with verified client logging. Use a `WATCHER_PATH` that includes the OpenClaw CLI, Node, and Tailscale binaries.
-
-```sh
-openclaw cron add --name connection-watch --agent root --every 1h \
-  --command-argv "$JOB_ARGV" --command-env "PATH=$WATCHER_PATH" --timeout-seconds 120 \
-  --no-deliver --json
-openclaw cron edit "$JOB_ID" --no-failure-alert --json
-openclaw cron run --wait --json "$JOB_ID"
-```
-
-Set `JOB_ID` from the registration result before running the edit and manual run. Check the run history for successful execution and confirm the job count increased by one. Cron registration takes effect in the running Gateway.
-
-To test alert delivery during rollout, use a synthetic unfamiliar MCP client fixture. Run the dry-run command first and confirm the alert begins with `TEST`. Then invoke the same installed script manually once with `--send-test --fixture /absolute/path/to/test.json --owner-imessage "$OWNER_IMESSAGE"`. The script records the one permitted test delivery sequence before sending and records whether the Gateway confirmed it. The hourly cron has no test action. Run `python3 scripts/healthcheck.py verify --step connection-watch` after the manual run and test. Release the live-change lock after verification.
-
-## Update the existing job
-
-Acquire the live-change lock and run `python3 scripts/healthcheck.py baseline --step connection-watch-paired-devices`. Keep a private backup of the installed script. Configure `allowed-cidrs.json` if you have additional trusted networks.
-
-Replace the installed script atomically at the existing cron path. The next hourly run uses the new file. Verify the cron ID and settings are unchanged. Dry-run the installed script against a private replay checkpoint, then run `python3 scripts/healthcheck.py verify --step connection-watch-paired-devices`. Restore the script backup if verification fails, then release the lock. The sanitized replay is covered by `python3 -m unittest scripts.tests.test_connection_watch.ConnectionWatchTest.test_sanitized_replay_merges_four_calls_and_adds_factual_verdicts`.
-
-For the Discord and OctoDot alert update, use `connection-watch-discord` as the baseline and verify step. Check the compact alert and trusted-client cases with `python3 -m unittest scripts.tests.test_connection_watch`. After verify runs the remote-access smoke tests, confirm registered rejection probes do not appear as findings in a watcher dry run.
+The watcher runs as the OpenClaw user once an hour. It confirms alert delivery itself, so scheduler delivery stays disabled. Before changing an existing job, test with a synthetic fixture in dry-run mode, compare the job settings and verify the rollout with the [Health Check](healthcheck). Keep recipient addresses in the instance’s private configuration.

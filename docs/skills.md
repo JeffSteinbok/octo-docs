@@ -10,7 +10,7 @@ Skills are instruction files (`SKILL.md`, written in Markdown) that teach an age
 
 Unlike [plugins](plugins), skills don't add tools to an agent; they tell it how to use the tools it already has. Some come with scripts that the agent runs with its shell tool.
 
-Octo publishes **3 skills**, grouped by where the source lives. Each skill's page is the skill file itself, written as instructions to the agent. Commands that only run on the Octo host are left out.
+Octo publishes **3 skills**, grouped by where the source lives. Skill pages explain what each skill does and link to public source when available.
 
 ## 📦 Open Source
 

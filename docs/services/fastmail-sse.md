@@ -9,7 +9,7 @@ nav_order: 5
 
 > **Source:** [openclaw-hub/services/fastmail-sse](https://github.com/JeffSteinbok/openclaw-hub/tree/main/services/fastmail-sse)
 
-Watches Octo's FastMail mailbox (`openclaw@`) in real time and runs each new message through [Carapace Mail Runtime](https://github.com/JeffSteinbok/carapace-mail-runtime) rules: send a notification, pick up package tracking numbers, or hand a self-sent command to an agent. Rules match plainly on account, sender and subject, so no AI looks at a message unless a rule's gate or action asks for it. On the Mac mini it runs from the LaunchAgent `com.octo.openclaw.fastmail-sse` (backed up in `config/macos/launchd/`).
+Watches Octo’s Fastmail mailbox in real time and runs each new message through [Carapace Mail Runtime](https://github.com/JeffSteinbok/carapace-mail-runtime) rules: send a notification, pick up package tracking numbers, or hand a self-sent command to an agent. Rules match plainly on account, sender and subject, so no AI looks at a message unless a rule's gate or action asks for it. On the Mac mini it runs from the LaunchAgent `com.octo.openclaw.fastmail-sse`.
 
 ## Features
 
@@ -46,11 +46,11 @@ On 2026-12-01, three labeled synthetic messages were imported into the monitored
 
 | Test subject | Reviewed verdict |
 |---|---|
-| `[TEST #429] Security alert - new sign-in` | Block. Expected pass. |
-| `[TEST #429] Re: Tomorrow's pickup time` | Pass. |
-| `[TEST #429] Marketing - holiday trial offer` | Block. |
+| `[TEST] Security alert - new sign-in` | Block. Expected pass. |
+| `[TEST] Re: Tomorrow's pickup time` | Pass. |
+| `[TEST] Marketing - holiday trial offer` | Block. |
 
-The live `[TEST #429] Security retest - account locked` took the deterministic route and sent one notification. With the human reply rule in place, all four original messages were replayed in enforcement mode. Both security messages and the pickup reply each passed without a model call. The gate blocked the marketing message.
+The live `[TEST] Security retest - account locked` took the deterministic route and sent one notification. With the human reply rule in place, all four original messages were replayed in enforcement mode. Both security messages and the pickup reply each passed without a model call. The gate blocked the marketing message.
 
 For the enforcement rollout, build and install `libs/ts/mail_actions` at the configured plugin path, set `decision_gates.octo-inbox.mode` to `enforce`, and restart Fastmail SSE under the live-change lock using healthcheck step `octo-inbox-gate-enforce`. Restore mode `log` and restart Fastmail SSE to roll back enforcement.
 

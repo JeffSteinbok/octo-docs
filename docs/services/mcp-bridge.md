@@ -9,7 +9,7 @@ nav_order: 4
 
 > **Source:** [openclaw-hub/services/mcp-bridge](https://github.com/JeffSteinbok/openclaw-hub/tree/main/services/mcp-bridge)
 
-The OAuth-protected MCP server behind the Octo MCP, which lets other agents, such as OctoDot in ChatGPT, use Octo through a few tools defined in `config/mcp-bridge/tools.json`. Every request needs a WorkOS AuthKit access token for the owner's account, checked before the request body is read. On the Mac mini it runs from the LaunchAgent `com.octo.openclaw.mcp-bridge` (backed up in `config/macos/launchd/`).
+The OAuth-protected MCP server behind the Octo MCP, which lets other agents, such as OctoDot in ChatGPT, use Octo through a few tools defined in its tool configuration. Every request needs a WorkOS AuthKit access token for the owner's account, checked before the request body is read. On the Mac mini it runs from the LaunchAgent `com.octo.openclaw.mcp-bridge`.
 
 ## Features
 
@@ -25,7 +25,7 @@ The OAuth-protected MCP server behind the Octo MCP, which lets other agents, suc
 
 ## Tools
 
-From `config/mcp-bridge/tools.json`. Reads call OpenClaw tools directly under the deliberately limited `external` agent and come back condensed; house changes go to that agent and through Hass Guard; messages go straight out through the Gateway to named destinations.
+Reads call OpenClaw tools directly under the deliberately limited `external` agent and come back condensed; house changes go to that agent and through Hass Guard; messages go straight out through the Gateway to named destinations.
 
 | Tool | Kind | Action | What happens |
 |---|---|---|---|
@@ -44,7 +44,7 @@ of an unconfirmed send to avoid duplicate reminders.
 
 Completed tool handlers log an audit record with the OAuth client, origin, tool name, outcome, and a bridge-generated correlation ID. The record contains only those fields. Connection Watch uses successful outcomes as alert context.
 
-Grant changes in `tools.json` can be reloaded on bridge 0.3.2 and later. See the
+Tool grant changes can be reloaded on bridge 0.3.2 and later. See the
 Octo MCP page for reload instructions. Tool definition changes
 require a restart and may also require a change to the `external` agent's tool list.
 
@@ -58,11 +58,7 @@ ChatGPT doesn't connect to non-443 ports, so these paths on the shared 443 hostn
 | `/.well-known/oauth-protected-resource` (and `…/mcp`) | Protected resource metadata |
 | `/.well-known/oauth-authorization-server` | AuthKit metadata, proxied |
 
-A complete Funnel restore requires the bridge to be running with all three sockets ready. From the
-Octo checkout, run `sudo bash config/tailscale/restore-funnel.sh "$HOME/.openclaw/mcp-proxy"` under
-the live-change lock. The calling shell expands the bridge account’s path before `sudo`. The script
-checks the directory and sockets before resetting Funnel. Install or change individual Unix targets
-as root with `sudo tailscale funnel --bg --set-path <mount> unix:<absolute-socket-path>`.
+A complete Funnel restore requires all three bridge sockets to be ready before the routes are recreated. See [Changing Funnel](https://octo.steinbok.net/external-integrations.html#changing-funnel).
 
 ## Environment Variables
 
@@ -70,7 +66,7 @@ The LaunchAgent sets `MCP_BRIDGE_TOOLS`; the service reads the rest from a priva
 
 | Variable | Required | Description |
 |---|---|---|
-| `MCP_BRIDGE_TOOLS` | yes | Tool definitions file (`~/git/octo/config/mcp-bridge/tools.json`) |
+| `MCP_BRIDGE_TOOLS` | yes | Path to your tool definitions file |
 | `MCP_BRIDGE_RESOURCE` | yes | Public MCP URL (`https://<funnel-host>/mcp`); must equal the WorkOS resource indicator |
 | `MCP_BRIDGE_ISSUER` | yes | AuthKit domain, exactly as in tokens' `iss` |
 | `MCP_BRIDGE_ALLOWED_SUBJECTS` | no | WorkOS user IDs allowed in; empty means nobody gets in |
@@ -79,30 +75,7 @@ Defaults cover the rest (device directory `~/.openclaw/secrets/mcp-bridge`, Gate
 
 ## Install
 
-```bash
-cd ~/git/openclaw-hub/services/mcp-bridge
-npm ci && npm run build && npm test
-cp ~/git/octo/config/macos/launchd/com.octo.openclaw.mcp-bridge.plist ~/Library/LaunchAgents/
-launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.octo.openclaw.mcp-bridge.plist
-```
-
-Pair with the Gateway once (the shared token is used for this command only):
-
-```bash
-OPENCLAW_GATEWAY_TOKEN=… node dist/pair.js
-openclaw devices list    # role operator, scopes operator.read + operator.write
-```
-
-The Funnel routes are added by `config/tailscale/apply-step-441.sh`, which the owner runs by hand because it needs the Tailscale operator account (see [Changing Funnel](../external-integrations#changing-funnel)).
-
-The current tool definitions require bridge 0.3.3 or later. Install and verify
-the bridge against the previous config with the `mcp-bridge-reminder-build`
-health check step before pushing the reminder config to main. Then apply the
-config and restart under `mcp-bridge-reminders`.
-
-```bash
-launchctl kickstart -k gui/$(id -u)/com.octo.openclaw.mcp-bridge
-```
+The [public MCP Bridge setup guide](https://github.com/JeffSteinbok/openclaw-hub/tree/main/services/mcp-bridge) includes build instructions, example tool definitions and Gateway pairing. Octo runs the bridge as a macOS LaunchAgent. Reminder tools require bridge 0.3.3 or later.
 
 ## Logs
 

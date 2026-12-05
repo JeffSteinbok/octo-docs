@@ -96,8 +96,7 @@ account scoped.
 The weekly diagnostic review and session labeling skip both partner agents.
 
 The target-pin hook allows proactive plain-text household iMessage sends from
-main and partner to direct handles in the Jeff, Nicole, Aaron, and Walter
-access groups. Call `message` with `action: "send"`, `channel: "imessage"`, a
+the personal assistants to direct handles in the configured household access groups. Call `message` with `action: "send"`, `channel: "imessage"`, a
 bare configured `target`, and the note as `message`. The hook adds the sending
 assistant's attribution. These notes carry information only.
 
@@ -119,9 +118,9 @@ household recipient. The integration leaves Gateway owner privileges with Jeff.
 
 ## File access
 
-The workspace policy uses `tools.fs.workspaceOnly: true`. It is active for `hass-hooks`, `partner`, `partner-mail` and `couple`. Main is still in an observation trial under #575. The interim guard blocks sensitive paths, permits outside reads from configured roots such as the Gateway log directory, and records outside access for review.
+The workspace policy uses `tools.fs.workspaceOnly: true`. It is active for `hass-hooks`, `partner`, `partner-mail` and `couple`. Main is still in an observation trial. The interim guard blocks sensitive paths, permits outside reads from configured roots such as the Gateway log directory, and records outside access for review.
 
-The Hass Alert Gate plugin checks `hass-hooks` tool calls in both decision modes. It permits iMessage sends to the owner with optional camera media from `~/.openclaw/media/camera_captures` and `~/.openclaw/media/llmvision/snapshots`. It applies those same roots to collage inputs and image inspection, and limits Home Assistant downloads to LLM Vision snapshots. The guard refuses shared inbound media, pairing QR images and files that lack the expected image signature. It stages the checked bytes for tool consumption. Home Assistant 1.2.2 checks the capture directory and publishes snapshots and collages by rename. Further hardening against concurrent local filesystem changes is tracked in internal issue #582.
+The Hass Alert Gate plugin checks `hass-hooks` tool calls in both decision modes. It permits iMessage sends to the owner with optional camera media from `~/.openclaw/media/camera_captures` and `~/.openclaw/media/llmvision/snapshots`. It applies those same roots to collage inputs and image inspection, and limits Home Assistant downloads to LLM Vision snapshots. The guard refuses shared inbound media, pairing QR images and files that lack the expected image signature. It stages the checked bytes for tool consumption. Home Assistant 1.2.2 checks the capture directory and publishes snapshots and collages by rename.
 
 For agents with native workspace-only access, OpenClaw confines file tools to the agent's workspace. Reads can also reach loaded skill directories and attachments staged for a subagent run. Gateway configuration, logs and state, and other agents' workspaces are outside that scope. Use workspace-relative paths such as `memory/heartbeat-state.json`. Use the canonical workspace path when an absolute path is needed.
 
@@ -129,7 +128,7 @@ The policy covers heartbeats, crons, channel turns and subagent runs. Jeff can s
 
 ## Diagnostics
 
-Root owns Gateway and plugin diagnostics, including config, logs and state under the OpenClaw state directory. The #575 heartbeat rollout uses an Ops facts block from the heartbeat-gate plugin with failures limited to main-owned crons. If it needs more detail, main asks root for a read-only diagnosis through a subagent run. Root replies with a short text summary with secrets and raw log lines omitted. Changes and restarts require Jeff's approval in #root.
+Root owns Gateway and plugin diagnostics, including config, logs and state under the OpenClaw state directory. The heartbeat uses an Ops facts block from the heartbeat-gate plugin with failures limited to main-owned crons. If it needs more detail, main asks root for a read-only diagnosis through a subagent run. Root replies with a short text summary with secrets and raw log lines omitted. Changes and restarts require Jeff's approval in #root.
 
 ## Passing content between agents
 
@@ -152,5 +151,3 @@ The deep audit flags five allowlisted plugins under `plugins.code_safety`. Revie
 | restaurant-cli | Runs its safe-shell wrapper and Tock helper to query availability. |
 | screenshot-capture | Uses `execFile` with arguments and a timeout to invoke its capture program. |
 | withings | Reads its Withings OAuth client ID, client secret and redirect URI for the Withings API. |
-
-The ILC webhook route and request-supplied session keys are scheduled for review with the full ILC sunset in #564.
