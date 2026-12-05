@@ -30,17 +30,6 @@ $feedback-color: #0e7490;
   }
 }
 
-// H4 — bigger and normal-case (just-the-docs defaults to small + uppercase)
-h4 {
-  font-size: 1.05rem !important;
-  text-transform: none !important;
-  letter-spacing: normal !important;
-
-  code {
-    font-size: 1.05rem !important;
-  }
-}
-
 // Inline code on light backgrounds should stay warm but not muddy/dark.
 .main-content code,
 .label code {

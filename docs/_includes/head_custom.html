@@ -3,7 +3,6 @@
 <style>
   /* ── Always show scrollbar to prevent layout shift ── */
   html { overflow-y: scroll !important; }
-  body, .main-content-wrap { overflow-y: auto !important; }
 
   /* ── Fix sidebar header alignment ─────────────────── */
   .side-bar .site-header {
@@ -16,6 +15,29 @@
   main > hr:has(+ h2.text-delta) { display: none; }
   main > h2.text-delta { display: none; }
   main > h2.text-delta + ul { display: none; }
+
+  /* Keep section headings readable at the theme's smaller phone font size. */
+  .main-content main h4 {
+    font-size: 1rem !important;
+    font-weight: 600;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+
+  .main-content main h4 code { font-size: inherit !important; }
+
+  @media (max-width: 31.24rem) {
+    .main-content main h2:not(.text-delta) { font-size: 1.375rem !important; }
+    .main-content main h3 { font-size: 1.125rem !important; }
+  }
+
+  @media (max-width: 49.99rem) {
+    .main-content main :is(h1, h2, h3, h4, h5, h6):has(> .anchor-heading) {
+      padding-right: 1.5rem;
+    }
+
+    .main-content main .anchor-heading { right: 0; }
+  }
 
   /* ── Hero section ─────────────────────────────────── */
   .hero {
@@ -90,7 +112,13 @@
   /* ── Mermaid diagrams ─────────────────────────────── */
   .mermaid {
     margin: 1.5rem 0;
+    overflow-x: auto;
     text-align: center;
+  }
+
+  .mermaid > svg {
+    display: block;
+    margin-inline: auto;
   }
 </style>
 
@@ -106,18 +134,25 @@
   async function renderMermaidDiagrams() {
     const blocks = document.querySelectorAll(".language-mermaid");
     for (const block of blocks) {
-      if (block.dataset.mermaidRendered === "true") continue;
       const source = (block.textContent || "").trim();
       if (!source) continue;
 
       const container = document.createElement("div");
       container.className = "mermaid";
       container.textContent = source;
-      block.dataset.mermaidRendered = "true";
-      block.replaceWith(container);
+      (block.closest("pre") || block).replaceWith(container);
     }
 
     await mermaid.run({ querySelector: ".mermaid" });
+
+    for (const svg of document.querySelectorAll(".mermaid > svg[viewBox]")) {
+      /* Limit how far a wide diagram can shrink before it scrolls. */
+      svg.style.minWidth = `${svg.viewBox.baseVal.width * 0.75}px`;
+      const container = svg.parentElement;
+      container.tabIndex = 0;
+      container.setAttribute("role", "region");
+      container.setAttribute("aria-label", "Diagram");
+    }
   }
 
   if (document.readyState === "loading") {
