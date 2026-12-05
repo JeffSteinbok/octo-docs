@@ -2,7 +2,7 @@
 layout: default
 title: Security Model
 parent: Engineering Harness
-nav_order: 3
+nav_order: 2
 ---
 
 # Security model
@@ -23,7 +23,7 @@ OpenClaw enforces each outgoing list using `agents.entries.<id>.tools.agentToAge
 
 With `tools.sessions.visibility: tree`, the caller can see its own session and its owned children. An agent's primary session can also see its other same-agent sessions. Ordinary peer history, listing, search and status are restricted. A send grant gives no access to the recipient's transcript. Owned subagent access follows OpenClaw's tree rules, and spawning has its own `subagents.allowAgents` policy.
 
-The Agent Relay Target Pin checks family and group `sessions_send` calls before execution. Both agents must use the exact key `agent:main:imessage:direct:jeff` and start approvals with `[APPROVAL REQUEST]`. Family may also use `Message from ` for relays. Both agents may omit `mode` or use `followup`, with watching disabled. Jeff's subsequent approval is a separate owner action.
+The Agent Relay Target Pin checks family and group `sessions_send` calls before execution. Both agents must use the configured owner’s direct iMessage session key and start approvals with `[APPROVAL REQUEST]`. Family may also use `Message from ` for relays. Both agents may omit `mode` or use `followup`, with watching disabled. The owner approves the request separately.
 
 Main's heartbeat checks its own sessions and uses Gateway-provided Ops facts for system status. Root handles deeper operational checks.
 
@@ -114,7 +114,7 @@ create isolated jobs with a partner owner and a reserved declaration key.
 Subsequent edits and deletions verify the fixed job definition and include its
 Gateway revision. Jobs share one partner list across the two conversations.
 Scheduled runs can send only their stored plain-text note to their configured
-household recipient. The integration leaves Gateway owner privileges with Jeff.
+household recipient. Gateway owner privileges stay with the owner.
 
 ## File access
 
@@ -124,7 +124,7 @@ The Hass Alert Gate plugin checks `hass-hooks` tool calls in both decision modes
 
 For agents with native workspace-only access, OpenClaw confines file tools to the agent's workspace. Reads can also reach loaded skill directories and attachments staged for a subagent run. Gateway configuration, logs and state, and other agents' workspaces are outside that scope. Use workspace-relative paths such as `memory/heartbeat-state.json`. Use the canonical workspace path when an absolute path is needed.
 
-The policy covers heartbeats, crons, channel turns and subagent runs. Jeff can select **Full access** in the Control UI as an emergency override for that session. Exec is governed separately by main's safe-bin policy. Session tools have their own visibility controls.
+The policy covers heartbeats, crons, channel turns and subagent runs. The owner can select **Full access** in the Control UI as an emergency override for that session. Exec is governed separately by main's safe-bin policy. Session tools have their own visibility controls.
 
 ## Diagnostics
 
@@ -151,3 +151,5 @@ The deep audit flags five allowlisted plugins under `plugins.code_safety`. Revie
 | restaurant-cli | Runs its safe-shell wrapper and Tock helper to query availability. |
 | screenshot-capture | Uses `execFile` with arguments and a timeout to invoke its capture program. |
 | withings | Reads its Withings OAuth client ID, client secret and redirect URI for the Withings API. |
+
+Browse [Plugins](plugins) for reusable integrations and their source repositories.

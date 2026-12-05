@@ -4,7 +4,7 @@ title: Robots
 description: "How Octo\u2019s three bodies connect, recover access, and verify owner\
   \ approvals."
 parent: Engineering Harness
-nav_order: 4
+nav_order: 1
 ---
 
 # Robots
@@ -98,3 +98,5 @@ Only the owner can approve, through an owner-authenticated channel or a GitHub a
 1. Choose its persona, body name and repo home.
 2. Assign a dedicated GitHub identity, record stable routing addresses in private configuration, and define the robot's permitted actions and approval boundaries.
 3. Back up its setup, define a health check, and add it to the docs.
+
+Next, see [Octo MCP](../mcp) for the bridge that connects outside assistants to Octo.

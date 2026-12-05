@@ -7,7 +7,7 @@ nav_exclude: true
 
 # 👪 Family Request Gate
 
-Logs a decision-model handle, ask-Jeff or refuse verdict for each request a person sends the family or group agent, next to what the agent did. Log-only.
+Logs a decision-model handle, ask-the-owner or refuse verdict for each request a person sends the family or group agent, next to what the agent did. Log-only.
 
 ## Configuration Schema
 
@@ -18,7 +18,7 @@ Logs a decision-model handle, ask-Jeff or refuse verdict for each request a pers
   <tbody>
     <tr><td><code>agents</code></td><td>string[]</td><td>Optional</td><td>Agents whose requests are judged. Defaults to [&quot;family&quot;, &quot;group&quot;].</td></tr>
     <tr><td><code>decisionAgent</code></td><td>string</td><td>Optional</td><td>Agent whose decisionModel answers (family and group have none). Defaults to &quot;main&quot;.</td></tr>
-    <tr><td><code>owner</code></td><td>string</td><td>Optional</td><td>The owner&#x27;s name in session.identityLinks. Defaults to &quot;jeff&quot;.</td></tr>
+    <tr><td><code>owner</code></td><td>string</td><td>Optional</td><td>Owner identity key in session.identityLinks. Set it to match your local configuration.</td></tr>
     <tr><td><code>logFile</code></td><td>string</td><td>Optional</td><td>JSONL decision log. Defaults to ~/.openclaw/logs/family-request-gate.jsonl.</td></tr>
   </tbody>
 </table>

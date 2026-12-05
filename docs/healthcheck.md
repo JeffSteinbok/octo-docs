@@ -2,7 +2,7 @@
 layout: default
 title: Health Check
 parent: Engineering Harness
-nav_order: 2
+nav_order: 3
 ---
 
 # 🩺 Health Check
@@ -15,13 +15,13 @@ Take a baseline before the change and verify against it afterward. If a Gateway 
 
 ## What it checks
 
-28 probes, all read-only except the remote-access smoke test, which sends requests that are expected to be rejected:
+The probes are read-only except the remote-access smoke test, which sends requests that are expected to be rejected:
 
 | Area | Checks |
 |---|---|
 | Gateway | `/healthz`, `/startupz`, `/readyz` (agent databases, channels, plugin reload, event loop), `openclaw health`, CLI and Gateway versions match, stability bundles and memory pressure, listening ports |
 | Channels | Each enabled channel configured, running, connected and ready; the iMessage bridge process |
-| Hooks | `main` can never be run by a hook; the [remote-access smoke test](external-integrations#verifying-changes); webhook-proxy and GitHub hook logs |
+| Hooks | `main` can never be run by a hook; the [remote-access smoke test](external-integrations#verifying-changes); webhook-proxy logs and the absence of the retired GitHub route |
 | Plugins | Enabled plugins loaded; degraded plugins or secret owners |
 | Agents | Agent list and models, database files present and sane, session counts (if an agent database is refused, its session count drops to zero) |
 | Cron | Scheduler on; job errors, especially agent-database admission failures; overdue jobs; failed runs since the baseline |
@@ -66,7 +66,7 @@ On 2026-10-24 a routine Gateway restart left the main agent's database refused. 
 The five-minute `readiness-check` cron reads `/readyz` and the Gateway’s default
 account status for iMessage, Telegram, and Discord. It keeps reporting
 other readiness failures through the cron’s Discord delivery. For a channel
-that stays down for 20 minutes, the script sends Jeff one alert via the first
+that stays down for 20 minutes, the script sends the owner one alert via the first
 working route in this order, iMessage, Discord DM, Telegram. It also
 posts to #octo-status when Discord is healthy. A logout alert includes the
 relink command. A timestamped logout can qualify on the first run.

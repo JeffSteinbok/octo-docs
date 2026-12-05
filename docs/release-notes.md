@@ -6,7 +6,10 @@ nav_order: 13
 
 # Release Notes
 
-No public announcements for December 2026 yet.
+## Week of Nov 30 – Dec 6, 2026
+
+- Octo upgraded to OpenClaw 2026.12.3 on macOS. Its chat channels are iMessage, Discord, and Telegram. The WhatsApp integration has been retired.
+- The docs now offer two starting paths and describe the engineering workflow from weekly checks and incidents to independently reviewed fixes. [Engineering Harness](https://octo.steinbok.net/harness.html)
 
 ## Earlier months
 

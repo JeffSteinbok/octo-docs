@@ -7,7 +7,7 @@ nav_exclude: true
 
 # 📨 Mail Notify Gate
 
-Decides whether an email handed off by a mail rule is worth texting Jeff about, before the main agent runs.
+Decides whether an email handed off by a mail rule is worth texting the owner about, before the main agent runs.
 
 ## Configuration Schema
 

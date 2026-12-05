@@ -69,7 +69,7 @@ Get a single GitHub issue by its number. Returns issue details including title, 
 
 ### `github_create_issue`
 
-Create a new issue in a GitHub repository. Acts as the OpenClaw bot account (GITHUB_TOKEN); openclaw/* repos are filed as Jeff (GITHUB_UPSTREAM_TOKEN). Returns the issue number, URL, and state.
+Create a new issue in a GitHub repository. Acts as the OpenClaw bot account (GITHUB_TOKEN); openclaw/* repos use the separately configured upstream identity (GITHUB_UPSTREAM_TOKEN). Returns the issue number, URL, and state.
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|

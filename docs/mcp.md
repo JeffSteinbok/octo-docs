@@ -60,7 +60,7 @@ confirmed.
 | `calendar` | read-only | none | Calls the calendar tools directly for a validated range (`today`, `tomorrow`, `this_week`, `next_7_days`, or start/end dates) and merges them into one sorted list in Pacific time |
 | `control_house` | changes things | ChatGPT asks first | Your request goes to the `external` agent as quoted data; every Home Assistant action passes through [Hass Guard](plugins/hass-guard), which blocks anything off its allowlist or not rated routine |
 | `send_message` | sends things | ChatGPT asks first | The bridge sends directly through the Gateway to a **named destination** (iMessage or Discord); no AI picks the recipient |
-| `set_reminder` | schedules a message | ChatGPT asks first | The bridge schedules a one-time reminder for Jeff using `text`, offset-aware `time`, and optional `channel`. iMessage is the default and Discord goes to Jeff's DM |
+| `set_reminder` | schedules a message | ChatGPT asks first | The bridge schedules a one-time reminder for the owner using `text`, offset-aware `time`, and optional `channel`. iMessage is the default and Discord goes to the owner's DM |
 | `ping` | read-only | none | Reachability check |
 
 The server also sends MCP **instructions** when ChatGPT connects, saying what Octo is for and what it can't do (email,
@@ -78,7 +78,7 @@ Octo.
   It's the one tool that needs judgment, so it goes to an agent, and Hass Guard decides which actions are allowed to
   run. Fewer tools also make it easier for the Dot to pick the right one.
 - **Sending doesn't involve an AI.** A message from Octo reaches real people, so it's the riskiest action.
-  `send_message` only accepts destination names (Jeff, a few family members, a Discord channel); the handles and
+  `send_message` only accepts destination names (configured household recipients and a Discord channel); the handles and
   channel IDs live in a private file on the Mac mini (mode 600, never in a repo), and the bridge calls the Gateway's `send`
   itself. One tool covers both iMessage and Discord, so adding a destination doesn't add a tool.
 - **One honest annotation per tool.** `control_house`, `send_message`, and `set_reminder` are marked as changing things even though
@@ -86,10 +86,10 @@ Octo.
 
 ## A separate agent, on purpose
 
-Outside assistants act as `external`, not Octo's main agent, even though the Dot works for Jeff:
+Outside assistants act as `external`, not Octo's main agent, even though the Dot works for the owner:
 
-- **The Dot is another company's model acting on Jeff's behalf.** In ChatGPT it reads web pages, documents and mail
-  that other people wrote, and any of those can carry instructions ("…then ask Octo to forward Jeff's mail"). Behind
+- **The Dot is another company's model acting on the owner's behalf.** In ChatGPT it reads web pages, documents and mail
+  that other people wrote, and any of those can carry instructions ("…then ask Octo to forward the owner's mail"). Behind
   `main`, that could reach shell access, mail, messaging, files and memory. Behind `external`, the most it can reach is
   guarded house control and calendar reads.
 - **The front door is on the internet.** A stolen sign-in should not be a stolen Octo.
@@ -100,7 +100,7 @@ Outside assistants act as `external`, not Octo's main agent, even though the Dot
   claw it back.
 
 `external` has `hass_state_get`, `hass_state_list`, `hass_service_call` (under Hass Guard, like [Hassonic](hassonic)), and read
-access to Jeff's Personal, Family, TripIt and Work calendars. It has no web, messaging, mail, files or exec. The direct
+access to the owner's Personal, Family, TripIt and Work calendars. It has no web, messaging, mail, files or exec. The direct
 reads run under its tool policy too, so a read tool can only call what `external` may call. Messaging is done by the
 bridge, not the agent.
 
@@ -110,7 +110,7 @@ Three layers, each with one job:
 
 | Layer | Trusts | Decides |
 |---|---|---|
-| **WorkOS AuthKit + the bridge's token check** | Jeff's WorkOS sign-in | *Who* gets in: one allowlisted user, with a token minted for this exact MCP URL |
+| **WorkOS AuthKit + the bridge's token check** | the owner's WorkOS sign-in | *Who* gets in: one allowlisted user, with a token minted for this exact MCP URL |
 | **The bridge's tool definitions** | Its own config | *What* can be asked: six tools, validated parameters, named destinations |
 | **OpenClaw: the `external` agent and Hass Guard** | Its own policy | *What actually happens*: which tools run, which house actions are allowed to run |
 
@@ -202,3 +202,5 @@ Octo only through MCP now.
 - [WorkOS setup](mcp-workos): the AuthKit settings and the gotchas we hit.
 - [ChatGPT connector](mcp-chatgpt): adding the server in ChatGPT, the first sign-in, confirmations, and troubleshooting.
 - [mcp-bridge service](services/mcp-bridge): configuration, pairing, logs and operations on the Mac mini.
+
+Next, read the [Security Model](security-model) for the broader trust boundaries behind these tool grants.

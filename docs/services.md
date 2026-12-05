@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Services
-nav_order: 7
+nav_order: 10
 ---
 
 # Services
@@ -12,39 +12,13 @@ Services are long-running background programs that run alongside the Gateway and
 
 |    | Service | Description | Docs |
 | -- | ------- | ----------- | ---- |
-| 🐕 | Config Watchdog | Watches openclaw.json and brings the Gateway back after a bad config change, using rotating backups and, if those fail, a GitHub issue. Not yet running on the Mac mini. | [Read more →](services/config-watchdog) |
 | 📡 | FastMail SSE Service | Watches FastMail in real time (JMAP event stream) and runs each new message through the mail rules: notify, track packages, or hand a command to an agent | [Read more →](services/fastmail-sse) |
 | ⚙️ | Glances | Third-party system monitor that runs on each monitored machine, outside OpenClaw; the Glances plugin reads CPU, memory and disk metrics from it | [GitHub ↗](https://github.com/nicolargo/glances) |
 | ⚙️ | Microsoft 365 Webhook | Receives Microsoft Graph notifications directly at /m365/webhook, routes mail by subscription to the matching account's mail rules, and brokers Microsoft 365 tokens | [GitHub ↗](https://github.com/JeffSteinbok/carapace-m365/tree/main/services/m365-webhook) |
 | 🌉 | MCP Bridge | OAuth-protected MCP server (WorkOS AuthKit) that lets other assistants, such as OctoDot in ChatGPT, use Octo through a few tools: house and calendar reads, guarded house changes, and messages to named destinations | [Read more →](services/mcp-bridge) |
 | 📝 | Obsidian Vault Indexer | Long-running indexer that maintains a SQLite FTS5 index of the Obsidian vault for full-text search | [Read more →](services/obsidian-indexer) |
 | ⚙️ | Octo Satellite | Local service that holds the Amazon and Monarch Money logins and makes requests for the Octo Satellite plugin, so passwords and session cookies never reach the Gateway | [GitHub ↗](https://github.com/JeffSteinbok/octo-satellite) |
-| 🗂️ | OneDrive Sync | Keeps the Obsidian vault and other files in ~/OneDrive synced with Microsoft OneDrive. On the Mac mini the Microsoft OneDrive app does the syncing; the abraunegg/onedrive client is only for a Linux host | [Read more →](services/onedrive-sync) |
 | 🪝 | Webhook Proxy | Sits in front of OpenClaw's hooks. Each route checks its sender's own credential (a GitHub signature or a per-sender token), drops events that shouldn't wake an agent, and forwards the rest to the Gateway with the hooks token, so no outside sender ever holds that token | [Read more →](services/webhook-proxy) |
-
-## 🐕 Config Watchdog
-
-Watches OpenClaw's config file, `openclaw.json`, and brings the Gateway back if a change breaks it. **It isn't running on the Mac mini:** the service ships only a Linux systemd unit, and Octo hasn't had a LaunchAgent for it since the move to macOS on 2026-10-21. Until there is one, a bad config change has to be fixed by hand (`openclaw doctor`, or restore `~/.openclaw/openclaw.json.last-good`).
-
-### Key Features
-
-- Keeps up to 10 numbered backups of the config, refreshed on every change
-- Checks the Gateway's health after each change and marks a healthy config as last-good
-- When the Gateway is unhealthy, works down a recovery ladder: the last-good config, then each backup in turn, then `openclaw doctor fix`, restarting and re-checking after each step
-- If nothing works, files a GitHub issue with the `doctor` output and stops
-- Never deletes anything: a bad config is kept as `openclaw.json.bad.<timestamp>`
-
-### Environment Variables
-
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `OPENCLAW_CONFIG_FILE` | No | Config file to watch (default `~/.openclaw/openclaw.json`) |
-| `WATCHDOG_BACKUP_VERSIONS` | No | Number of numbered backups to keep (default 10) |
-| `OPENCLAW_GATEWAY_URL` | No | Gateway address for health checks (defaults to HTTP on IPv4 loopback, port 18789) |
-| `OPENCLAW_LAUNCHD_LABEL` | No | LaunchAgent to restart on macOS (default `ai.openclaw.gateway`) |
-| `GITHUB_TOKEN` | No | Token used to file the GitHub issue |
-
-[Read more →](services/config-watchdog)
 
 ## 📡 FastMail SSE Service
 
@@ -114,27 +88,10 @@ Long-running service that watches the Obsidian vault and keeps a SQLite full-tex
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `OBSIDIAN_VAULT_ROOT` | Yes | Vault folder to watch (on the Mac mini, the `JeffBrain` folder in OneDrive) |
+| `OBSIDIAN_VAULT_ROOT` | Yes | Local vault folder to watch |
 | `OBSIDIAN_INDEX_LOCATION` | No | Where the index database is written (default `~/.openclaw/obsidian-index.db`) |
 
 [Read more →](services/obsidian-indexer)
-
-## 🗂️ OneDrive Sync
-
-Keeps the Obsidian vault and other files under `~/OneDrive/` in sync with Microsoft OneDrive, so notes written on the owner's other devices reach Octo and the Obsidian Vault Indexer. On the Mac mini this is the Microsoft OneDrive app; nothing from this repo runs there. On a Linux host it is the open-source [`abraunegg/onedrive`](https://github.com/abraunegg/onedrive) client, set up as described below.
-
-### Key Features
-
-- macOS: the Microsoft OneDrive app syncs to `~/Library/CloudStorage/OneDrive-Personal`, and `~/OneDrive` is a symlink to that folder, so paths under `~/OneDrive/` are the same on either platform
-- Linux: runs as a user systemd service in `--monitor` mode
-- Linux: uses inotify to pick up local file changes in near real time, with a full rescan every 5 minutes as a safety net
-- Linux: uses Microsoft Graph change notifications over WebSocket to pick up remote changes
-
-### Environment Variables
-
-_No environment variables required._
-
-[Read more →](services/onedrive-sync)
 
 ## 🪝 Webhook Proxy
 

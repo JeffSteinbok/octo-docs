@@ -10,6 +10,8 @@ Octo is made up of several agents. Each agent is a separate OpenClaw assistant w
 
 This page shows what each agent is for, a simplified view of its permissions, and why it is set up that way. Exact routing rules, file paths and detailed allowlists are left out.
 
+To try a capability with your own agent, choose a read-only integration from [Plugins](plugins).
+
 For the AI models each agent uses, see [Models](models). Apps that connect to the Gateway as paired devices, such as Hassonic and OctoDot, are covered under [Connected Apps](connected-apps).
 
 ## The Agents
@@ -24,15 +26,15 @@ In the Permissions column, *allowed* and *denied* are set explicitly for that ag
 | `family` | Family members' iMessage DMs and the family group chat | Messaging tool profile. Denied: shell (`exec`), browser, file reads, file writes. | Gives family conversations a narrow, safer tool set. Calendar plugins apply per-person read and write rules based on who sent the message. |
 | `finance` | Household finance and retirement planning | Minimal tool profile. Allowed: file reads, file writes. Denied: shell (`exec`), browser. | Keeps account data and planning notes away from everyday chat, with read-only finance tools. |
 | `hass-hooks` | Home Assistant camera and doorbell events (see [Hooks](hooks)) | Named tools only. Allowed: file reads. Denied: shell (`exec`). Camera, image, messaging and skill tools, plus workspace-only read. Messaging can attach verified image, audio, video, PDF, and office files from OpenClaw’s temp directory, full media cache, and delivery-queue media directory. Attachment checks block `.env` files, secrets, and files in other agents’ workspaces. | Lets webhook automation inspect camera events and send notifications with saved camera images. |
-| `coding` | Coding specialist in `#coding` on Discord, and GitHub issue work (see [Hooks](hooks)) | OpenClaw's default tools. | Gets the shell access coding work needs, kept away from everyday chat. |
+| `coding` | Coding conversations on Discord. [Octo·Orca](harness/robots) handles the GitHub issue workflow. | OpenClaw's default tools. | Gets the shell access coding work needs, kept away from everyday chat. |
 | `hassonic` | Home control from the [Hassonic](hassonic) iPhone app | Named tools only. Denied: shell (`exec`). Home Assistant state, an allowlisted set of actions, and web search. | The app talks only to this agent, so a phone request can reach Home Assistant but nothing else. Every action is checked by the [Hass Guard](plugins/hass-guard) plugin. |
 | `group` | Other iMessage group chats (replies only when mentioned) | Messaging tool profile. Denied: shell (`exec`), browser, file reads, file writes. | Group chats can include people outside the family, so this agent gets only messaging, web search and read access to the family calendar: no shell, files or browser. |
 | `external` | Other assistants that use Octo through the [Octo MCP](mcp) server, such as OctoDot in ChatGPT | Named tools only. Denied: shell (`exec`). | Outside assistants get a deliberately small set of tools, and house changes still go through Hass Guard. |
-| `mail-reader` | Published agent | Named tools only. Denied: browser. | Keeps this agent separate from the rest of the system. |
+| `mail-reader` | Writes summaries for qualifying incoming mail | Named tools only. Denied: browser. | Keeps this agent separate from the rest of the system. |
 | `partner` | The owner's partner's personal assistant | Named tools only. Allowed: shell (`exec`), file reads, file writes. Can hand work to `finance`. | Keeps this agent separate from the rest of the system. |
 | `partner-mail` | Summarizes incoming mail for the partner agent's mailbox | Named tools only. Denied: browser. | Keeps this agent separate from the rest of the system. |
 | `couple` | Shared planning for the two-person group | Named tools only. Allowed: file reads, file writes. | Keeps this agent separate from the rest of the system. |
-| `relay` | Published agent | Named tools only. Allowed: file reads. | Keeps this agent separate from the rest of the system. |
+| `relay` | Read-only engineering handoffs from [Octo·Orca](harness/robots#guarded-handoff) | Named tools only. Allowed: file reads. | Keeps this agent separate from the rest of the system. |
 
 ## How household assistants work together
 

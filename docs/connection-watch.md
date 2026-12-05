@@ -4,6 +4,7 @@ title: Connection Watcher
 description: Monitor Gateway pairings and live connections with IP attribution and
   trusted CIDRs.
 parent: Engineering Harness
+nav_order: 4
 ---
 
 # Connection watcher

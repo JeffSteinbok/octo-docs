@@ -1,7 +1,7 @@
 ---
 layout: default
 title: External Integrations
-nav_order: 3
+nav_order: 6
 has_children: true
 ---
 
@@ -17,7 +17,7 @@ The [guarded Orca–Claw handoff](harness/robots#guarded-handoff) carries read-o
 |---|---|
 | [Octo MCP: Octo for other agents](mcp) | Other agents (today OctoDot, an OpenAI Dot in ChatGPT) using Octo through its MCP server, behind WorkOS sign-in |
 | [Connected Apps](connected-apps) | Apps that talk to Octo directly: Hassonic and OctoDot |
-| [Hooks](hooks) | Webhooks from GitHub and Home Assistant that start agents. Microsoft 365 notifications go to the separate m365-webhook service instead. |
+| [Hooks](hooks) | Home Assistant events start an agent through the webhook proxy. Microsoft 365 notifications go to the dedicated m365-webhook service. |
 
 The rest of this page covers the front door they all share. Not every client can join the tailnet (the private
 Tailscale network): OpenClaw's macOS, Windows and iPhone apps, Hassonic, and the cloud services all connect from the
@@ -28,7 +28,6 @@ public internet. So everything public goes through **Tailscale Funnel** on one h
 flowchart LR
     subgraph Internet
         APPS["macOS / Windows / iPhone apps<br/>Hassonic"]
-        GH["GitHub webhooks"]
         M365["Microsoft Graph"]
         CGPT["ChatGPT (OctoDot)"]
     end
@@ -42,7 +41,6 @@ flowchart LR
     end
     WK["WorkOS AuthKit"]
     APPS -->|"/ (token or device auth)"| F
-    GH -->|"/hooksproxy (HMAC)"| F
     M365 -->|"/m365/webhook"| F
     CGPT -->|"/mcp (OAuth)"| F
     CGPT -. sign-in .-> WK
@@ -63,7 +61,7 @@ names a path (the MCP routes do, so they arrive unchanged).
 |---|---|---|
 | `/` | OpenClaw Gateway (Control UI, WebSocket) | OpenClaw shared token or paired-device token |
 | `/hooks` | Nothing: Funnel answers `not found` | The Gateway's hooks endpoint is never public |
-| `/hooksproxy/<route>` | [webhook-proxy](services/webhook-proxy) | Per route: GitHub HMAC signature, or a per-sender token in the `Authorization` header |
+| `/hooksproxy/<route>` | [webhook-proxy](services/webhook-proxy) | Per-sender token in the `Authorization` header on the Home Assistant route |
 | `/m365/webhook` | Direct to [m365-webhook](https://github.com/JeffSteinbok/carapace-m365/tree/main/services/m365-webhook) (Microsoft Graph change notifications) | Graph `clientState` on change notifications |
 | `/mcp`, `/.well-known/oauth-protected-resource`, `/.well-known/oauth-authorization-server` | [mcp-bridge](services/mcp-bridge) | WorkOS AuthKit OAuth (see [Octo MCP](mcp)) |
 
@@ -75,7 +73,6 @@ Only port 443 is used. ChatGPT never connects to Funnel's other ports (8443, 100
 | Credential | Held by | Used for |
 |---|---|---|
 | OpenClaw hooks token | Gateway (`~/.openclaw/.env` and `~/.openclaw/service-env/ai.openclaw.gateway.env`) and webhook-proxy (its own env file) | The proxy authenticating to the Gateway's `/hooks` |
-| GitHub webhook secret | GitHub and webhook-proxy | HMAC-SHA256 signature on every delivery |
 | Home Assistant proxy token | Home Assistant `secrets.yaml` and webhook-proxy | Token on the `/hass` route |
 | Microsoft Graph `clientState` | Graph subscription and m365-webhook | Validating change notifications |
 | OpenClaw shared Gateway token | Gateway, local services that run the `openclaw` CLI | Bootstrap auth; native clients move to paired-device tokens |
@@ -92,7 +89,7 @@ same-user process from reading a file.
 - Webhooks enter only through webhook-proxy (or the dedicated M365 service); `/hooks` is blocked at Funnel.
 - The proxy matches routes by exact path, accepts only `POST`, caps bodies at 1 MiB, and locks a client out for 5
   minutes after 10 failed auth attempts in a minute.
-- The GitHub route drops pings, unknown senders and non-actionable labels before anything reaches the Gateway.
+- GitHub issue intake and approvals run through [Octo·Orca](harness/robots). The old issue webhook route has been retired.
 - `hooks.allowedAgentIds` lists only the agents hooks may run; `main` can never be started by a hook.
 - Home Assistant posts to the proxy on the LAN with its own token, not to the Gateway.
 

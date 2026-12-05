@@ -7,7 +7,7 @@ nav_exclude: true
 
 # 🚨 Hass Alert Gate
 
-Decides whether a Home Assistant camera event is worth telling Jeff about before the hass-hooks agent runs. Skips the full agent turn for events that would end in NO_REPLY.
+Decides whether a Home Assistant camera event is worth telling the owner about before the hass-hooks agent runs. Skips the full agent turn for events that would end in NO_REPLY.
 
 ## Configuration Schema
 

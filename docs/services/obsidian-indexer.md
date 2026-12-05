@@ -29,7 +29,7 @@ Long-running service that watches the Obsidian vault and keeps a SQLite full-tex
 
 ## Vault location
 
-The vault is `~/OneDrive/JeffBrain/`, synced from the owner's other devices by OneDrive (see [OneDrive Sync](onedrive-sync)).
+The indexer reads a local Obsidian vault. On macOS, the Microsoft OneDrive app can keep that folder in sync across devices.
 
 ## Environment Variables
 
@@ -37,7 +37,7 @@ The LaunchAgent sets both:
 
 | Variable | Required | Description |
 |---|---|---|
-| `OBSIDIAN_VAULT_ROOT` | yes | Vault folder to watch (on the Mac mini, the `JeffBrain` folder in OneDrive) |
+| `OBSIDIAN_VAULT_ROOT` | yes | Local vault folder to watch |
 | `OBSIDIAN_INDEX_LOCATION` | no | Where the index database is written (default `~/.openclaw/obsidian-index.db`) |
 
 ## Logs
