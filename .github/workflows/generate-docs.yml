@@ -2,8 +2,8 @@ name: Receive Rendered Docs
 
 # Rendering now happens upstream in JeffSteinbok/octo, which uploads a
 # `docs-site` artifact containing the final Jekyll Markdown pages. This
-# workflow simply downloads that artifact, copies the pages into docs/, and
-# commits them to main. No Python rendering happens here anymore.
+# workflow downloads and validates that artifact before copying the pages into
+# docs/ and committing them to main. No Python rendering happens here anymore.
 
 on:
   workflow_dispatch:
@@ -48,8 +48,6 @@ jobs:
       # Uses OCTO_DOCS_BUNDLE_READ_TOKEN because the artifact lives cross-repo.
       - name: Download rendered site artifact
         run: |
-          ARTIFACT_NAME="${{ inputs.artifact_name || 'docs-site' }}"
-          RUN_ID="${{ inputs.artifact_run_id }}"
           rm -rf ./incoming
           if [ -n "$RUN_ID" ]; then
             gh run download "$RUN_ID" --repo JeffSteinbok/octo --name "$ARTIFACT_NAME" --dir ./incoming
@@ -58,6 +56,27 @@ jobs:
           fi
         env:
           GH_TOKEN: ${{ secrets.OCTO_DOCS_BUNDLE_READ_TOKEN }}
+          ARTIFACT_NAME: ${{ inputs.artifact_name || 'docs-site' }}
+          RUN_ID: ${{ inputs.artifact_run_id }}
+
+      - name: Validate rendered site
+        run: python3 tools/docs/validate_site.py ./incoming
+
+      - name: Install TruffleHog
+        run: |
+          archive="$RUNNER_TEMP/trufflehog_3.100.1_linux_amd64.tar.gz"
+          curl -fsSL -o "$archive" https://github.com/trufflesecurity/trufflehog/releases/download/v3.100.1/trufflehog_3.100.1_linux_amd64.tar.gz
+          echo "b2460688116f29ce33f1afe16d14fef3fa3db928e74ba55a6c9fed392c60ad69  $archive" | sha256sum --check
+          tar -xzf "$archive" -C "$RUNNER_TEMP" trufflehog
+
+      - name: Scan rendered site for credentials
+        run: |
+          if ! "$RUNNER_TEMP/trufflehog" filesystem ./incoming \
+            --no-verification --no-ignore-tag --fail --fail-on-scan-errors --no-update --json \
+            > "$RUNNER_TEMP/docs-scan.json" 2>&1; then
+            echo "::error::Rendered site credential scan did not pass."
+            exit 1
+          fi
 
       # Copy the rendered Markdown pages into docs/, leaving Jekyll theme files
       # (_config.yml, _includes/, _sass/, assets, etc.) and the hand-maintained
@@ -73,10 +92,6 @@ jobs:
       # Jekyll theme or hand-authored top-level content.
       - name: Copy rendered pages into docs/
         run: |
-          if [ ! -d ./incoming ] || [ -z "$(ls -A ./incoming 2>/dev/null)" ]; then
-            echo "::error::No rendered site content was downloaded."
-            exit 1
-          fi
           # Sync each generated subdirectory with --delete so retired pages are pruned.
           for dir in ./incoming/*/; do
             [ -d "$dir" ] || continue
@@ -91,10 +106,6 @@ jobs:
             --exclude='index.md' \
             ./incoming/ docs/
           rm -rf ./incoming
-          # The site is Markdown only. Raw bundle JSON (agent prompts, config
-          # summaries) once leaked here and lingered for months; remove any that
-          # appears so it can't be served.
-          find docs -name '*.json' -not -path 'docs/_*' -not -path 'docs/assets/*' -print -delete
 
       - name: Commit to main
         id: commit
