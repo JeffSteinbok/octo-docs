@@ -45,7 +45,8 @@ flowchart LR
         receive["Receive rendered pages<br/>generate-docs.yml"]
         commit["Commit pages<br/>to octo-docs/main"]
         deploy["Deploy Jekyll site<br/>GitHub Pages"]
-        pipeline --> scan --> receive --> commit --> deploy
+        gate["Validate and scan rendered pages"]
+        pipeline --> scan --> receive --> gate --> commit --> deploy
     end
 
     dispatch --> pipeline
@@ -83,7 +84,7 @@ When the source repo changes, its docs pipeline:
 That triggers `.github/workflows/docs-main-pipeline.yml`, which orchestrates:
 
 1. **secret-scan** — TruffleHog scan of this repo
-2. **receive** — download the `docs-site` artifact and copy the pages into `docs/`
+2. **receive** — download, validate, and scan the `docs-site` artifact before copying pages into `docs/`
 3. **deploy** — publish the resulting site through GitHub Pages
 
 ### 3. Received docs are committed and deployed
@@ -106,6 +107,7 @@ The source repository’s docs-build workflow
 
 - extracts + sanitizes runtime facts
 - renders the final pages
+- validates and scans the rendered pages
 - uploads the `docs-site` artifact
 - dispatches `docs-site-ready` to `octo-docs`
 
@@ -120,12 +122,13 @@ The source repository’s docs-build workflow
 `.github/workflows/generate-docs.yml` (**Receive Rendered Docs**)
 
 - downloads the `octo` `docs-site` artifact
+- validates and scans the artifact, stopping on any finding or scanner error
 - copies the pages into `docs/`
 - commits them back to `main`
 
 `.github/workflows/secret-scan.yml`
 
-- TruffleHog scan; opens an issue and fails on verified secrets
+- TruffleHog scan; fails on verified secrets and opens an issue on eligible runs
 
 `.github/workflows/jekyll-gh-pages.yml`
 

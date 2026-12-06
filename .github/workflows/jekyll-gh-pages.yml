@@ -20,14 +20,14 @@ on:
         default: "main"
 
 # Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+permissions: {}
 
 jobs:
   # Build job
   build:
+    permissions:
+      contents: read
+      pages: read
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -46,6 +46,9 @@ jobs:
 
   # Deployment job
   deploy:
+    permissions:
+      pages: write
+      id-token: write
     # Allow only one concurrent Pages deployment, queueing later runs behind the
     # in-progress one. Job-level concurrency (unlike top-level) IS honored in a
     # reusable workflow, preventing the "Deployment failed, try again later" race
