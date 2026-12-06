@@ -31,7 +31,7 @@ Reads call OpenClaw tools directly under the deliberately limited `external` age
 |---|---|---|---|
 | `house_status` | read-only | `invoke` | `hass_state_list` for lights, covers, climate and media players, condensed (`home-assistant-status`); network-gear status lights are ignored |
 | `calendar` | read-only | `invoke` + `dateRange` | `ics_calendar_fetch` (Personal, Family, TripIt) and `outlook_work_calendar_fetch`, merged and sorted (`calendar-events`) in Pacific time |
-| `control_house` | changes things | `ask` | The request, quoted as data, to the `external` agent; Hass Guard checks every action |
+| `control_house` | changes things | `ask` or direct Gateway invocation | Accepts a plain-English `request` or the exact `entity_id` and `action` pair for the Christmas tree switch. Both forms use the `external` agent and Hass Guard. |
 | `send_message` | sends things | `send` | Direct Gateway `send` to a named destination from the private destinations file; no AI involved |
 | `set_reminder` | schedules a message | `reminder` | One-time text to Jeff, defaulting to iMessage |
 | `ping` | read-only | built in | Reachability |
@@ -41,6 +41,14 @@ and resumes them after restart. It delivers through the existing Gateway device
 with its current scopes. An unconfirmed delivery is logged and the private
 `.sending` record is retained for inspection. The bridge skips automatic replay
 of an unconfirmed send to avoid duplicate reminders.
+
+The structured form accepts `switch.christmas_tree_switch` with `turn_on` or
+`turn_off`. It submits one service call and checks the exact switch state within
+about 2.5 seconds of connecting to the Gateway. A verified result reports the
+state Home Assistant observed. If the write times out after submission, the
+bridge reports that the state is unconfirmed and leaves the original call alone.
+Refresh the ChatGPT connector's tool list if it still shows the old schema after
+the bridge restarts.
 
 Completed tool handlers log an audit record with the OAuth client, origin, tool name, outcome, and a bridge-generated correlation ID. The record contains only those fields. Connection Watch uses successful outcomes as alert context.
 
