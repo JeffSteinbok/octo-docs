@@ -80,16 +80,16 @@ changes to them, so memory files are versioned along with everything else:
 | Agent | Daily notes | Earliest | Latest | Dream Diary |
 |-------|-------------|----------|--------|-------------|
 | `coding` | 6 | 2026-05-04 | 2026-08-06 | Yes |
-| `couple` | 0 | — | — | — |
+| `couple` | 0 | — | — | Yes |
 | `external` | 0 | — | — | Yes |
 | `family` | 0 | — | — | Yes |
-| `finance` | 209 | 2026-05-06 | 2026-12-04 | Yes |
+| `finance` | 210 | 2026-05-06 | 2026-12-05 | Yes |
 | `group` | 0 | — | — | Yes |
 | `hass-hooks` | 0 | — | — | — |
 | `hassonic` | 0 | — | — | Yes |
 | `mail` | 0 | — | — | Yes |
 | `mail-reader` | 0 | — | — | Yes |
-| `main` | 184 | 2026-03-01 | 2026-12-03 | Yes |
+| `main` | 185 | 2026-03-01 | 2026-12-04 | Yes |
 | `partner` | 0 | — | — | Yes |
 | `partner-mail` | 0 | — | — | — |
 | `relay` | 0 | — | — | Yes |

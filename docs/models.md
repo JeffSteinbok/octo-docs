@@ -14,11 +14,11 @@ The tables are generated from Octo's OpenClaw config each time the docs are buil
 
 | Role | Model | Notes |
 |------|-------|-------|
-| Primary | `anthropic/claude-sonnet-4-6` | Default for every agent without its own model |
-| Fallback | `anthropic/claude-haiku-4-5` | Tried in order when the primary model is unavailable |
-| Fallback | `openai/gpt-6-astra` | Tried in order when the primary model is unavailable |
-| Image (vision) | `anthropic/claude-sonnet-4-6` | Used for image analysis |
-| Image fallback | `anthropic/claude-haiku-4-5` | |
+| Primary | `anthropic/claude-sonnet-5-5` | Default for every agent without its own model |
+| Fallback | `anthropic/claude-haiku-5-5` | Tried in order when the primary model is unavailable |
+| Fallback | `openai/gpt-6.2-astra` | Tried in order when the primary model is unavailable |
+| Image (vision) | `anthropic/claude-sonnet-5-5` | Used for image analysis |
+| Image fallback | `anthropic/claude-haiku-5-5` | |
 | Web search | `codex` | Provider behind the web search tool |
 
 ## Decision Models
@@ -56,8 +56,8 @@ Agents listed here use their own chat model.
 
 | Agent | Model |
 |-------|-------|
-| `hassonic` | `openai/gpt-5.6-luna` |
-| `external` | `openai/gpt-5.6-luna` |
+| `hassonic` | `openai/gpt-6-luna` |
+| `external` | `openai/gpt-6-luna` |
 
 ## Voice
 
