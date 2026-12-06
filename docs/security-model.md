@@ -77,6 +77,8 @@ Existing agents declare their own exec mode and filesystem setting. Their tool a
 | root, coding | `full` |
 | external, family, finance, group, hass-hooks, hassonic, mail, mail-reader, partner, partner-mail, couple, relay | `deny` |
 
+The `root` and `coding` agents have no direct Discord routes. A Discord account allowlist identifies the account without proving which device sent the message. With full shell access, an account takeover could otherwise give an attacker shell access. Jeff uses the paired OpenClaw iOS app or the authenticated local CLI to reach `root`.
+
 Main uses automation and session tools for status and limits shell calls to
 documented allowlisted commands. Finance uses its Monarch and workspace tools
 directly. Code Mode can report a failure under `exec` even when the failing call
@@ -128,7 +130,7 @@ The policy covers heartbeats, crons, channel turns and subagent runs. The owner 
 
 ## Diagnostics
 
-Root owns Gateway and plugin diagnostics, including config, logs and state under the OpenClaw state directory. The heartbeat uses an Ops facts block from the heartbeat-gate plugin with failures limited to main-owned crons. If it needs more detail, main asks root for a read-only diagnosis through a subagent run. Root replies with a short text summary with secrets and raw log lines omitted. Changes and restarts require Jeff's approval in #root.
+Root owns Gateway and plugin diagnostics, including config, logs and state under the OpenClaw state directory. The heartbeat uses an Ops facts block from the heartbeat-gate plugin with failures limited to main-owned crons. If it needs more detail, main asks root for a read-only diagnosis through a subagent run. Root replies with a short text summary with secrets and raw log lines omitted. Changes and restarts require Jeff's approval through the paired OpenClaw app or local CLI.
 
 ## Passing content between agents
 

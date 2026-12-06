@@ -22,11 +22,11 @@ In the Permissions column, *allowed* and *denied* are set explicitly for that ag
 |-------|----------|-------------|---------------------------|
 | `main` | The owner's everyday assistant: direct chats and proactive check-ins | Custom tool set. Allowed: shell (`exec`). Denied: browser. Can hand work to `root`, `family`, `finance`. | Keeps the everyday assistant capable while limiting its shell to approved commands only, with no arbitrary shell access. |
 | `mail` | Mail processing handed off by other agents (currently unused) | Minimal tool profile. Allowed: file reads. Denied: shell (`exec`), browser, file writes. | Treats mail as untrusted input and keeps mail processing away from broader tools. |
-| `root` | Admin and debugging work the owner explicitly escalates | Custom tool set. Allowed: file reads. Broad access, inherited from OpenClaw's defaults. | Keeps privileged admin and debugging access on a separate path that is used only on request. |
+| `root` | Admin and debugging from the paired OpenClaw iOS app or local CLI | Custom tool set. Allowed: file reads. Broad access, inherited from OpenClaw's defaults. | Keeps privileged admin and debugging access on a separate path that is used only on request. |
 | `family` | Family members' iMessage DMs and the family group chat | Messaging tool profile. Denied: shell (`exec`), browser, file reads, file writes. | Gives family conversations a narrow, safer tool set. Calendar plugins apply per-person read and write rules based on who sent the message. |
 | `finance` | Household finance and retirement planning | Minimal tool profile. Allowed: file reads, file writes. Denied: shell (`exec`), browser. | Keeps account data and planning notes away from everyday chat, with read-only finance tools. |
 | `hass-hooks` | Home Assistant camera and doorbell events (see [Hooks](hooks)) | Named tools only. Allowed: file reads. Denied: shell (`exec`). Camera, image, messaging and skill tools, plus workspace-only read. Messaging can attach verified image, audio, video, PDF, and office files from OpenClaw’s temp directory, full media cache, and delivery-queue media directory. Attachment checks block `.env` files, secrets, and files in other agents’ workspaces. | Lets webhook automation inspect camera events and send notifications with saved camera images. |
-| `coding` | Coding conversations on Discord. [Octo·Orca](harness/robots) handles the GitHub issue workflow. | OpenClaw's default tools. | Gets the shell access coding work needs, kept away from everyday chat. |
+| `coding` | Privileged coding work. [Octo·Orca](harness/robots) handles the GitHub issue workflow. | OpenClaw's default tools. | Gets the shell access coding work needs, kept away from everyday chat. |
 | `hassonic` | Home control from the [Hassonic](hassonic) iPhone app | Named tools only. Denied: shell (`exec`). Home Assistant state, an allowlisted set of actions, and web search. | The app talks only to this agent, so a phone request can reach Home Assistant but nothing else. Every action is checked by the [Hass Guard](plugins/hass-guard) plugin. |
 | `group` | Other iMessage group chats (replies only when mentioned) | Messaging tool profile. Denied: shell (`exec`), browser, file reads, file writes. | Group chats can include people outside the family, so this agent gets only messaging, web search and read access to the family calendar: no shell, files or browser. |
 | `external` | Other assistants that use Octo through the [Octo MCP](mcp) server, such as OctoDot in ChatGPT | Named tools only. Denied: shell (`exec`). | Outside assistants get a deliberately small set of tools, and house changes still go through Hass Guard. |
@@ -78,7 +78,7 @@ stays with the owner.
 Shell access (the `exec` tool) is set per agent under `agents.entries.<id>.tools.exec` in OpenClaw's config:
 
 - **`main`** uses `mode: allowlist`: it can run only the approved commands named in its `safeBins` list. Those commands live in `~/safebin/`; see [CLI Tools](clis).
-- **`root`** uses `mode: full`: unrestricted shell access, for admin and debugging work the owner asks for.
+- **`root`** and **`coding`** use `mode: full` for unrestricted shell access. Neither has a direct Discord route. Discord cannot prove which device sent a message, so an account takeover could otherwise grant shell access.
 - Agents with shell marked *denied* above can't run commands at all.
 
 ## Channels
