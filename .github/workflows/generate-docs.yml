@@ -18,6 +18,9 @@ on:
         default: ""
 
   workflow_call:
+    secrets:
+      OCTO_DOCS_BUNDLE_READ_TOKEN:
+        required: true
     inputs:
       artifact_name:
         required: false
@@ -32,35 +35,45 @@ on:
         description: "Whether the received docs committed changes to main"
         value: ${{ jobs.receive-docs.outputs.has_changes }}
 
-permissions:
-  contents: write
+permissions: {}
 
 jobs:
   receive-docs:
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     outputs:
       has_changes: ${{ steps.commit.outputs.has_changes }}
 
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: main
 
       # Download the rendered site artifact from the private octo repo.
       # Uses OCTO_DOCS_BUNDLE_READ_TOKEN because the artifact lives cross-repo.
       - name: Download rendered site artifact
         run: |
-          rm -rf ./incoming
-          if [ -n "$RUN_ID" ]; then
-            gh run download "$RUN_ID" --repo JeffSteinbok/octo --name "$ARTIFACT_NAME" --dir ./incoming
-          else
-            gh run download --repo JeffSteinbok/octo --name "$ARTIFACT_NAME" --dir ./incoming
+          if [[ "$ARTIFACT_NAME" != docs-site ]]; then
+            echo "::error::Invalid rendered site artifact name."
+            exit 1
           fi
+          if [[ -z "$RUN_ID" ]]; then
+            RUN_ID="$(gh run list --repo JeffSteinbok/octo --workflow 'Build Docs Bundle' \
+              --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId // ""')"
+          fi
+          if [[ ! "$RUN_ID" =~ ^[0-9]+$ ]]; then
+            echo "::error::Invalid or unavailable render run ID."
+            exit 1
+          fi
+          gh run download "$RUN_ID" --repo JeffSteinbok/octo --name "$ARTIFACT_NAME" --dir "$RUNNER_TEMP/incoming"
         env:
           GH_TOKEN: ${{ secrets.OCTO_DOCS_BUNDLE_READ_TOKEN }}
           ARTIFACT_NAME: ${{ inputs.artifact_name || 'docs-site' }}
           RUN_ID: ${{ inputs.artifact_run_id }}
 
       - name: Validate rendered site
-        run: python3 tools/docs/validate_site.py ./incoming
+        run: python3 tools/docs/validate_site.py "$RUNNER_TEMP/incoming"
 
       - name: Install TruffleHog
         run: |
@@ -71,79 +84,43 @@ jobs:
 
       - name: Scan rendered site for credentials
         run: |
-          if ! "$RUNNER_TEMP/trufflehog" filesystem ./incoming \
+          if ! "$RUNNER_TEMP/trufflehog" filesystem "$RUNNER_TEMP/incoming" \
             --no-verification --no-ignore-tag --fail --fail-on-scan-errors --no-update --json \
             > "$RUNNER_TEMP/docs-scan.json" 2>&1; then
             echo "::error::Rendered site credential scan did not pass."
             exit 1
           fi
 
-      # Copy the rendered Markdown pages into docs/, leaving Jekyll theme files
-      # (_config.yml, _includes/, _sass/, assets, etc.) and the hand-maintained
-      # home page (index.md) untouched. Every other page comes from octo.
-      #
-      # Pruning strategy:
-      #   * Each generated subdirectory (hooks/, plugins/, releases/, services/,
-      #     skills/) is fully owned by the generator, so we sync it with --delete
-      #     to prune pages that were removed upstream (e.g. a retired skill).
-      #   * Top-level Markdown files are copied WITHOUT --delete so generated pages
-      #     are refreshed while theme files and hand-maintained pages survive.
-      # This deletes stale child pages (the recurring problem) without risking the
-      # Jekyll theme or hand-authored top-level content.
-      - name: Copy rendered pages into docs/
-        run: |
-          # Sync each generated subdirectory with --delete so retired pages are pruned.
-          for dir in ./incoming/*/; do
-            [ -d "$dir" ] || continue
-            name="$(basename "$dir")"
-            echo "Syncing generated subdir '$name/' (with prune)"
-            mkdir -p "docs/$name"
-            rsync -av --delete --exclude='.git' "./incoming/$name/" "docs/$name/"
-          done
-          # Copy generated top-level files only (no --delete) to preserve theme
-          # files and hand-maintained top-level pages.
-          rsync -av --exclude='.git' --exclude='*/' \
-            --exclude='index.md' \
-            ./incoming/ docs/
-          rm -rf ./incoming
-
-      - name: Commit to main
+      # Only generator-owned subdirectories are pruned. The receiver validator
+      # rejects other directories and protects the home page, 404 page, and theme assets.
+      - name: Commit rendered pages to main
         id: commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -A docs/
-          if git diff --cached --quiet; then
-            echo "has_changes=false" >> "$GITHUB_OUTPUT"
-            echo "No docs changes to commit."
-          else
-            # The docs/ tree is fully generated and authoritative, so rather than
-            # rebasing (which conflicts when concurrent runs regenerate the same
-            # page) we replay our generated changes on top of the latest remote via
-            # `reset --soft`. This is conflict-free and always lands our fresh output.
-            pushed=false
-            for attempt in 1 2 3; do
-              git fetch origin main
-              git reset --soft origin/main
-              git add -A docs/
-              if git diff --cached --quiet; then
-                echo "Remote already up to date; nothing to push."
-                pushed=true
-                break
-              fi
-              git commit -m "Update rendered documentation"
-              if git push origin main; then
-                pushed=true
-                break
-              fi
-              if [ "$attempt" -lt 3 ]; then
-                echo "Push race on main; retrying (${attempt}/3)..."
-                sleep 2
-              fi
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            if [ -L docs ] || [ ! -d docs ]; then exit 1; fi
+            incoming="$RUNNER_TEMP/incoming"
+            for name in harness hooks plugins releases services skills; do
+              [ -d "$incoming/$name" ] || continue
+              if [ -L "docs/$name" ]; then exit 1; fi
+              mkdir -p "docs/$name"
+              rsync -r --delete --filter='protect .git' "$incoming/$name/" "docs/$name/"
             done
-            if [ "$pushed" != "true" ]; then
-              echo "Failed to push received docs after retries."
-              exit 1
+            rsync -r --exclude='*/' "$incoming/" docs/
+
+            git add -A docs/
+            if git diff --cached --quiet; then
+              echo "has_changes=false" >> "$GITHUB_OUTPUT"
+              exit 0
             fi
-            echo "has_changes=true" >> "$GITHUB_OUTPUT"
-          fi
+            git commit -m "Update rendered documentation"
+            if git push origin HEAD:refs/heads/main; then
+              echo "has_changes=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          echo "::error::Failed to push received docs after retries."
+          exit 1

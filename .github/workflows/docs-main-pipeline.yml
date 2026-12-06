@@ -27,30 +27,13 @@ on:
       artifact_name:
         description: "Bundle artifact name to download (leave blank to use bundle_path)"
         required: false
-        default: "docs-bundle"
+        default: "docs-site"
       artifact_run_id:
         description: "Octo workflow run ID that uploaded the artifact"
         required: false
         default: ""
-      bundle_path:
-        description: "Path to an existing bundle on disk when artifact_name is blank"
-        required: false
-        default: "./bundle"
-      regenerate_all:
-        description: "Regenerate all pages instead of using changed_pages.json"
-        required: false
-        default: "true"
-        type: choice
-        options:
-          - "false"
-          - "true"
 
-permissions:
-  contents: write
-  pages: write
-  id-token: write
-  actions: write
-  issues: write
+permissions: {}
 
 concurrency:
   group: docs-main-pipeline
@@ -62,9 +45,6 @@ jobs:
     outputs:
       artifact_name: ${{ steps.resolve.outputs.artifact_name }}
       artifact_run_id: ${{ steps.resolve.outputs.artifact_run_id }}
-      bundle_path: ${{ steps.resolve.outputs.bundle_path }}
-      regenerate_all: ${{ steps.resolve.outputs.regenerate_all }}
-      deploy_ref: ${{ steps.resolve.outputs.deploy_ref }}
       run_validation: ${{ steps.resolve.outputs.run_validation }}
       run_generate: ${{ steps.resolve.outputs.run_generate }}
       run_deploy: ${{ steps.resolve.outputs.run_deploy }}
@@ -73,91 +53,82 @@ jobs:
         id: resolve
         env:
           GH_TOKEN: ${{ secrets.OCTO_DOCS_BUNDLE_READ_TOKEN }}
+          DISPATCH_ARTIFACT_NAME: ${{ github.event.client_payload.octo_artifact_name || github.event.client_payload.artifact_name }}
+          DISPATCH_RUN_ID: ${{ github.event.client_payload.octo_run_id || github.event.client_payload.run_id }}
+          MANUAL_ARTIFACT_NAME: ${{ inputs.artifact_name }}
+          MANUAL_RUN_ID: ${{ inputs.artifact_run_id }}
+          MANUAL_PHASE: ${{ inputs.phase }}
         run: |
-          latest_successful_run_id() {
-            local repo="$1"
-            local workflow="$2"
-            gh run list \
-              --repo "$repo" \
-              --workflow "$workflow" \
-              --status success \
-              --limit 1 \
-              --json databaseId \
-              --jq '.[0].databaseId // ""'
-          }
+          artifact_name=docs-site
+          run_id=
+          phase=full
+          case "$GITHUB_EVENT_NAME" in
+            push) ;;
+            pull_request) phase=validate ;;
+            repository_dispatch)
+              artifact_name="${DISPATCH_ARTIFACT_NAME:-docs-site}"
+              run_id="$DISPATCH_RUN_ID"
+              ;;
+            workflow_dispatch)
+              artifact_name="${MANUAL_ARTIFACT_NAME:-docs-site}"
+              run_id="$MANUAL_RUN_ID"
+              phase="$MANUAL_PHASE"
+              ;;
+            *) exit 1 ;;
+          esac
 
-          if [ "${{ github.event_name }}" = "push" ]; then
-            echo "artifact_name=docs-site" >> "$GITHUB_OUTPUT"
-            echo "artifact_run_id=$(latest_successful_run_id JeffSteinbok/octo 'Build Docs Bundle')" >> "$GITHUB_OUTPUT"
-            echo "bundle_path=./bundle" >> "$GITHUB_OUTPUT"
-            echo "regenerate_all=true" >> "$GITHUB_OUTPUT"
-            echo "deploy_ref=main" >> "$GITHUB_OUTPUT"
-            echo "run_validation=true" >> "$GITHUB_OUTPUT"
-            echo "run_generate=true" >> "$GITHUB_OUTPUT"
-            echo "run_deploy=true" >> "$GITHUB_OUTPUT"
-          elif [ "${{ github.event_name }}" = "pull_request" ]; then
-            echo "artifact_name=docs-site" >> "$GITHUB_OUTPUT"
-            echo "artifact_run_id=" >> "$GITHUB_OUTPUT"
-            echo "bundle_path=./bundle" >> "$GITHUB_OUTPUT"
-            echo "regenerate_all=false" >> "$GITHUB_OUTPUT"
-            echo "deploy_ref=main" >> "$GITHUB_OUTPUT"
-            echo "run_validation=true" >> "$GITHUB_OUTPUT"
-            echo "run_generate=false" >> "$GITHUB_OUTPUT"
-            echo "run_deploy=false" >> "$GITHUB_OUTPUT"
-          elif [ "${{ github.event_name }}" = "repository_dispatch" ]; then
-            OCTO_RUN_ID="${{ github.event.client_payload.octo_run_id || github.event.client_payload.run_id || '' }}"
-            if [ -z "$OCTO_RUN_ID" ]; then
-              OCTO_RUN_ID="$(latest_successful_run_id JeffSteinbok/octo 'Build Docs Bundle')"
+          run_validation=false
+          run_generate=false
+          run_deploy=false
+          case "$phase" in
+            full) run_validation=true; run_generate=true; run_deploy=true ;;
+            validate) run_validation=true ;;
+            generate) run_generate=true ;;
+            deploy) run_deploy=true ;;
+            *) echo "::error::Invalid pipeline phase."; exit 1 ;;
+          esac
+
+          if [[ "$artifact_name" != docs-site ]]; then
+            echo "::error::Invalid rendered site artifact name."
+            exit 1
+          fi
+          if [[ "$run_generate" == true && -z "$run_id" ]]; then
+            run_id="$(gh run list --repo JeffSteinbok/octo --workflow 'Build Docs Bundle' \
+              --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId // ""')"
+            if [[ -z "$run_id" ]]; then
+              echo "::error::No successful render run found."
+              exit 1
             fi
-            echo "artifact_name=${{ github.event.client_payload.octo_artifact_name || github.event.client_payload.artifact_name || 'docs-site' }}" >> "$GITHUB_OUTPUT"
-            echo "artifact_run_id=$OCTO_RUN_ID" >> "$GITHUB_OUTPUT"
-            echo "bundle_path=./bundle" >> "$GITHUB_OUTPUT"
-            echo "regenerate_all=${{ github.event.client_payload.regenerate_all || 'false' }}" >> "$GITHUB_OUTPUT"
-            echo "deploy_ref=main" >> "$GITHUB_OUTPUT"
-            echo "run_validation=true" >> "$GITHUB_OUTPUT"
-            echo "run_generate=true" >> "$GITHUB_OUTPUT"
-            echo "run_deploy=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "artifact_name=${{ inputs.artifact_name }}" >> "$GITHUB_OUTPUT"
-            echo "artifact_run_id=${{ inputs.artifact_run_id }}" >> "$GITHUB_OUTPUT"
-            echo "bundle_path=${{ inputs.bundle_path }}" >> "$GITHUB_OUTPUT"
-            echo "regenerate_all=${{ inputs.regenerate_all }}" >> "$GITHUB_OUTPUT"
-            echo "deploy_ref=main" >> "$GITHUB_OUTPUT"
-            case "${{ inputs.phase }}" in
-              full)
-                echo "run_validation=true" >> "$GITHUB_OUTPUT"
-                echo "run_generate=true" >> "$GITHUB_OUTPUT"
-                echo "run_deploy=true" >> "$GITHUB_OUTPUT"
-                ;;
-              validate)
-                echo "run_validation=true" >> "$GITHUB_OUTPUT"
-                echo "run_generate=false" >> "$GITHUB_OUTPUT"
-                echo "run_deploy=false" >> "$GITHUB_OUTPUT"
-                ;;
-              generate)
-                echo "run_validation=false" >> "$GITHUB_OUTPUT"
-                echo "run_generate=true" >> "$GITHUB_OUTPUT"
-                echo "run_deploy=false" >> "$GITHUB_OUTPUT"
-                ;;
-              deploy)
-                echo "run_validation=false" >> "$GITHUB_OUTPUT"
-                echo "run_generate=false" >> "$GITHUB_OUTPUT"
-                echo "run_deploy=true" >> "$GITHUB_OUTPUT"
-                ;;
-            esac
+          fi
+          if [[ -n "$run_id" && ! "$run_id" =~ ^[0-9]+$ ]]; then
+            echo "::error::Invalid render run ID."
+            exit 1
           fi
 
+          {
+            printf 'artifact_name=%s\n' "$artifact_name"
+            printf 'artifact_run_id=%s\n' "$run_id"
+            printf 'run_validation=%s\n' "$run_validation"
+            printf 'run_generate=%s\n' "$run_generate"
+            printf 'run_deploy=%s\n' "$run_deploy"
+          } >> "$GITHUB_OUTPUT"
+
   secret-scan:
+    permissions:
+      contents: read
+      issues: write
     needs: prepare
     if: needs.prepare.outputs.run_validation == 'true'
     uses: ./.github/workflows/secret-scan.yml
-    secrets: inherit
 
   generate-docs:
+    permissions:
+      contents: write
     needs:
       - prepare
       - secret-scan
     if: |
+      !cancelled() && needs.prepare.result == 'success' &&
       needs.prepare.outputs.run_generate == 'true' &&
       (
         needs.prepare.outputs.run_validation != 'true' ||
@@ -167,19 +138,22 @@ jobs:
     with:
       artifact_name: ${{ needs.prepare.outputs.artifact_name }}
       artifact_run_id: ${{ needs.prepare.outputs.artifact_run_id }}
-    secrets: inherit
+    secrets:
+      OCTO_DOCS_BUNDLE_READ_TOKEN: ${{ secrets.OCTO_DOCS_BUNDLE_READ_TOKEN }}
 
   deploy:
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     needs:
       - prepare
       - generate-docs
     if: |
+      !cancelled() && needs.prepare.result == 'success' &&
       needs.prepare.outputs.run_deploy == 'true' &&
       (
         needs.prepare.outputs.run_generate != 'true' ||
         needs.generate-docs.result == 'success'
       )
     uses: ./.github/workflows/jekyll-gh-pages.yml
-    with:
-      ref: ${{ needs.prepare.outputs.deploy_ref }}
-    secrets: inherit

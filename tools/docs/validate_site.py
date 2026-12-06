@@ -42,6 +42,12 @@ _CHECKS: list[tuple[str, re.Pattern]] = [
     ("hex credential", re.compile(r"(?i)(?:token|key|secret|password|credential)\s*[:=]\s*['\"]?[0-9a-f]{40,}['\"]?")),
 ]
 
+# Only these subtrees are fully owned by the generator and may be pruned.
+_GENERATED_DIRS = {"harness", "hooks", "plugins", "releases", "services", "skills"}
+_PAGE_NAME = re.compile(r"[a-z0-9][a-z0-9.-]*\.md")
+_DIR_NAME = re.compile(r"[a-z0-9][a-z0-9.-]*")
+
+
 def validate(root: Path) -> int:
     if root.is_symlink() or not root.is_dir():
         print("Rendered site directory is missing or invalid.", file=sys.stderr)
@@ -57,9 +63,20 @@ def validate(root: Path) -> int:
                 print("Rendered site contains a link or hidden entry.", file=sys.stderr)
                 failed = True
             elif path.is_dir():
-                pending.append(path)
+                if (
+                    (directory == root and path.name not in _GENERATED_DIRS)
+                    or not _DIR_NAME.fullmatch(path.name)
+                ):
+                    print("Rendered site contains an unsupported directory.", file=sys.stderr)
+                    failed = True
+                else:
+                    pending.append(path)
             elif path.is_file() and (
-                path.suffix == ".md" or path.relative_to(root) == Path("release-notes.xml")
+                path.relative_to(root) == Path("release-notes.xml")
+                or (
+                    _PAGE_NAME.fullmatch(path.name)
+                    and (directory != root or path.name not in {"index.md", "404.md"})
+                )
             ):
                 files += 1
                 try:
