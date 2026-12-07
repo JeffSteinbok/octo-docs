@@ -4,18 +4,18 @@ on:
   push:
     branches: [main]
     paths:
-      - "tools/docs/**"
+      - "tools/docs/validate_site.py"
       - ".github/workflows/**"
   pull_request:
     paths:
-      - "tools/docs/**"
+      - "tools/docs/validate_site.py"
       - ".github/workflows/**"
   repository_dispatch:
     types: ["docs-site-ready"]
   workflow_dispatch:
     inputs:
       phase:
-        description: "Which part of the docs pipeline to run"
+        description: "Phase to run (full, scan repository history, receive rendered pages, or deploy current pages)"
         required: false
         default: "full"
         type: choice
@@ -25,15 +25,16 @@ on:
           - "generate"
           - "deploy"
       artifact_name:
-        description: "Bundle artifact name to download (leave blank to use bundle_path)"
+        description: "Rendered site artifact name (docs-site)"
         required: false
         default: "docs-site"
       artifact_run_id:
-        description: "Octo workflow run ID that uploaded the artifact"
+        description: "Render workflow run ID (blank uses the latest successful main run)"
         required: false
         default: ""
 
-permissions: {}
+permissions:
+  contents: read
 
 concurrency:
   group: docs-main-pipeline
@@ -52,7 +53,6 @@ jobs:
       - name: Resolve inputs
         id: resolve
         env:
-          GH_TOKEN: ${{ secrets.OCTO_DOCS_BUNDLE_READ_TOKEN }}
           DISPATCH_ARTIFACT_NAME: ${{ github.event.client_payload.octo_artifact_name || github.event.client_payload.artifact_name }}
           DISPATCH_RUN_ID: ${{ github.event.client_payload.octo_run_id || github.event.client_payload.run_id }}
           MANUAL_ARTIFACT_NAME: ${{ inputs.artifact_name }}
@@ -91,14 +91,6 @@ jobs:
           if [[ "$artifact_name" != docs-site ]]; then
             echo "::error::Invalid rendered site artifact name."
             exit 1
-          fi
-          if [[ "$run_generate" == true && -z "$run_id" ]]; then
-            run_id="$(gh run list --repo JeffSteinbok/octo --workflow 'Build Docs Bundle' \
-              --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId // ""')"
-            if [[ -z "$run_id" ]]; then
-              echo "::error::No successful render run found."
-              exit 1
-            fi
           fi
           if [[ -n "$run_id" && ! "$run_id" =~ ^[0-9]+$ ]]; then
             echo "::error::Invalid render run ID."

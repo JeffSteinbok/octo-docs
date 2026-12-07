@@ -16,9 +16,10 @@ Private repo (octo)
    │  4. sends a repository_dispatch event: docs-site-ready
    ▼
 octo-docs (this repo)
+   │  ├─ scans public Git history for verified credentials
    │  ├─ downloads the `docs-site` artifact
+   │  ├─ validates the files and scans them for credentials
    │  ├─ copies the rendered pages into docs/
-   │  ├─ runs a TruffleHog secret scan
    │  └─ commits to main
    ▼
 GitHub Pages (Jekyll build + deploy)
@@ -34,9 +35,9 @@ the upstream renderer instead.
 
 | Workflow | Role |
 |----------|------|
-| `.github/workflows/docs-main-pipeline.yml` | Orchestrator. Listens for the `docs-site-ready` dispatch (plus `push` / `workflow_dispatch`) and runs secret-scan → receive → deploy. |
-| `.github/workflows/generate-docs.yml` | Downloads the `docs-site` artifact from `octo` and copies the pages into `docs/`, then commits to main. |
-| `.github/workflows/secret-scan.yml` | TruffleHog scan; opens an issue and fails the run if verified secrets are found. |
+| `.github/workflows/docs-main-pipeline.yml` | Orchestrator. Full runs scan public Git history, receive rendered pages, and deploy. Pull requests touching the workflow or artifact validator run the Git history scan. |
+| `.github/workflows/generate-docs.yml` | Downloads the `docs-site` artifact, validates its paths and file types, and scans the files for credentials before copying the pages into `docs/` and committing to main. |
+| `.github/workflows/secret-scan.yml` | Scans public Git history for verified credentials. Findings fail the scan and open an issue on eligible runs. |
 | `.github/workflows/jekyll-gh-pages.yml` | Builds `docs/` with Jekyll and deploys to GitHub Pages. |
 
 ---

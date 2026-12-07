@@ -1,6 +1,6 @@
 title: Octo Docs
 description: Documentation for the OpenClaw system
-remote_theme: just-the-docs/just-the-docs
+remote_theme: just-the-docs/just-the-docs@v0.12.0
 baseurl: ""
 
 color_scheme: octo
