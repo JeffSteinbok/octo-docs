@@ -47,6 +47,22 @@ The probes are read-only except the remote-access smoke test, which sends reques
 
 Each step declares its expected changes, including whether a restart is expected. Known findings can be recorded before the step.
 
+### Firewall and Code Mode
+
+The firewall check reads the macOS pf configuration and checks the Octo
+anchor against the installed rules' recorded checksum. It detects missing or
+changed files. Checking the kernel's loaded rules requires administrator
+access. Update the recorded checksum after intentional rule changes.
+
+Before an OpenClaw upgrade, take a baseline with `ag.code_mode` enabled.
+The probe uses the installed OpenClaw release to resolve configured model
+and scheduled routes. Model-facing rows record activation, harness,
+executor and policy source. Headless scripts and trigger gates have their
+own executor rows. Reports use opaque route IDs and omit prompts and scripts.
+Verification warns on new activation, QuickJS-to-Node changes, or an
+unresolved route. If the release changed, verification also sends a short
+summary to the status channel.
+
 ## After a restart
 
 `wait-ready` polls `/healthz`, then `/startupz`, then `/readyz`, for up to 8 minutes by default (`--timeout` changes this), because an agent database can take minutes to be admitted after a restart. If an agent database is refused, it stops waiting and prints the recovery steps: stop the Gateway (`openclaw gateway stop --force`), back up `~/.openclaw/agents/<id>/agent`, run `openclaw doctor --fix --yes`, then `wait-ready` again. Once the Gateway is ready, it runs the Gateway, channel, agent, cron, LaunchAgent and log checks.
