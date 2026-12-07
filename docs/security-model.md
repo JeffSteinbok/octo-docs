@@ -121,7 +121,7 @@ household recipient. Gateway owner privileges stay with the owner.
 
 ## File access
 
-The workspace policy uses `tools.fs.workspaceOnly: true`. It is active for `finance`, `hass-hooks`, `partner`, `partner-mail` and `couple`. Main is still in an observation trial. The interim guard blocks sensitive paths, permits outside reads from configured roots such as the Gateway log directory, and records outside access for review.
+The workspace policy uses `tools.fs.workspaceOnly: true`. It is active for `mail`, `family`, `group`, `hassonic`, `external`, `mail-reader`, `finance`, `hass-hooks`, `partner`, `partner-mail` and `couple`. Main uses the interim guard for reads. Its file tools can edit, copy and move ordinary workspace files. The guard protects the `scripts/` directory and refuses `apply_patch`. Reporting outputs, OneDrive downloads and vault mutations also pass through the path guard. The interim guard blocks sensitive paths, permits outside reads from configured roots such as the Gateway log directory, and records outside access for review.
 
 The Hass Alert Gate plugin checks `hass-hooks` tool calls in both decision modes. It permits iMessage sends to the owner with optional camera media from `~/.openclaw/media/camera_captures` and `~/.openclaw/media/llmvision/snapshots`. It applies those same roots to collage inputs and image inspection, and limits Home Assistant downloads to LLM Vision snapshots. The guard refuses shared inbound media, pairing QR images and files that lack the expected image signature. It stages the checked bytes for tool consumption. Home Assistant 1.2.2 checks the capture directory and publishes snapshots and collages by rename.
 
