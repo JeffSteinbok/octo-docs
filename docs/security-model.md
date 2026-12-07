@@ -67,15 +67,16 @@ The owner approves changes through the usual owner channel.
 
 ## Agent tool defaults
 
-New agents inherit `tools.exec.mode: deny` and `tools.fs.workspaceOnly: true`. The exec mode prevents command execution. Tool lists and profiles control which tools are exposed, including `process`. OpenClaw 2026.11.10’s multi-user audit heuristic lists tool exposure by profile and allow/deny policy, so it still lists the `exec` tool when exec mode denies commands. Give each new agent its own workspace and an explicit tool profile or allowlist.
+New agents inherit `tools.exec.mode: deny` and `tools.fs.workspaceOnly: true`. The exec mode prevents command execution. Tool lists and profiles control which tools are exposed, including `process`. OpenClaw’s multi-user audit heuristic lists tool exposure by profile and allow/deny policy, so it still lists the `exec` tool when exec mode denies commands. Give each new agent its own workspace and an explicit tool profile or allowlist.
 
 Existing agents declare their own exec mode and filesystem setting. Their tool allowlists, denies and profiles retain their existing behavior. Main, root and coding retain their existing OpenClaw profile selection with the profile field unset.
 
 | Agents | Configured exec mode |
 |---|---|
 | main | `allowlist` |
+| partner | `allowlist` (`waitlistme` safe-bin) |
 | root, coding | `full` |
-| external, family, finance, group, hass-hooks, hassonic, mail, mail-reader, partner, partner-mail, couple, relay | `deny` |
+| external, family, finance, group, hass-hooks, hassonic, mail, mail-reader, partner-mail, couple, relay | `deny` |
 
 The `root` and `coding` agents have no direct Discord routes. A Discord account allowlist identifies the account without proving which device sent the message. With full shell access, an account takeover could otherwise give an attacker shell access. Jeff uses the paired OpenClaw iOS app or the authenticated local CLI to reach `root`.
 
@@ -120,7 +121,7 @@ household recipient. Gateway owner privileges stay with the owner.
 
 ## File access
 
-The workspace policy uses `tools.fs.workspaceOnly: true`. It is active for `hass-hooks`, `partner`, `partner-mail` and `couple`. Main is still in an observation trial. The interim guard blocks sensitive paths, permits outside reads from configured roots such as the Gateway log directory, and records outside access for review.
+The workspace policy uses `tools.fs.workspaceOnly: true`. It is active for `finance`, `hass-hooks`, `partner`, `partner-mail` and `couple`. Main is still in an observation trial. The interim guard blocks sensitive paths, permits outside reads from configured roots such as the Gateway log directory, and records outside access for review.
 
 The Hass Alert Gate plugin checks `hass-hooks` tool calls in both decision modes. It permits iMessage sends to the owner with optional camera media from `~/.openclaw/media/camera_captures` and `~/.openclaw/media/llmvision/snapshots`. It applies those same roots to collage inputs and image inspection, and limits Home Assistant downloads to LLM Vision snapshots. The guard refuses shared inbound media, pairing QR images and files that lack the expected image signature. It stages the checked bytes for tool consumption. Home Assistant 1.2.2 checks the capture directory and publishes snapshots and collages by rename.
 
@@ -140,16 +141,16 @@ Keep writes within your own workspace. If a future workflow needs a text file th
 
 ## Security audit findings we accept
 
-- `plugins.installs_unpinned_npm_specs`. The official discord, imessage and typesafe selectors track the OpenClaw host's release cohort through deliberate operator updates. OpenClaw records the installed version and integrity hash. Its managed release-pin recovery may restore bare selectors on a later upgrade.
+- `security.trust_model.multi_user_heuristic`. The Gateway serves the owner and household users. Agent routing and the per-agent tool policies above limit what each route can access.
+- `plugins.tools_reachable_permissive_policy`. Some agent routes can reach plugin tools through broad tool policies. Use the per-agent allowlists, exec modes and filesystem policies above when reviewing exposure.
 - `tools.exec.safe_bin_trusted_dirs_risky`. Main trusts `~/safebin`, which is deployed read-only (mode 0555). The Gateway user owns the directory and can make it writable again. That user also owns the Gateway config, and several wrappers run code writable by the same user. The audit flags the home-scoped path regardless of its permission bits. Main's allowlist keeps its own trust settings.
 - `tools.exec.security_full_configured`. Root and coding intentionally retain full exec.
 
-The deep audit flags five allowlisted plugins under `plugins.code_safety`. Review the flagged lines whenever one of these plugins changes version or a new plugin is flagged.
+The deep audit flags four allowlisted plugins under `plugins.code_safety`. Review the flagged lines whenever one of these plugins changes version or a new plugin is flagged.
 
 | Plugin | Reason for the finding |
 |---|---|
-| codex | The official Codex stdio worker spawns its app-server. |
-| package-tracking | Spawns the Python Camoufox carrier tracker with explicit arguments, a timeout and shell execution disabled. |
+| heartbeat-gate | Calls the OpenClaw CLI via `execFile` to read cron status for its Ops facts. The audit finding is open for review. |
 | restaurant-cli | Runs its safe-shell wrapper and Tock helper to query availability. |
 | screenshot-capture | Uses `execFile` with arguments and a timeout to invoke its capture program. |
 | withings | Reads its Withings OAuth client ID, client secret and redirect URI for the Withings API. |

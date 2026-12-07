@@ -11,7 +11,9 @@ The health check is a regression check for changes to the running system. Large 
 
 Take a baseline before the change and verify against it afterward. If a Gateway restart is required, wait for readiness before verifying.
 
-`verify` exits 0 for GO, 1 for NO-GO, and 2 if the tool itself fails. Add `--strict` to treat warnings as NO-GO.
+`verify` exits 0 for GO, 1 for NO-GO, and 2 if the tool itself fails. Add `--strict` to treat warnings as NO-GO. A failing `config-backup` job makes verification NO-GO.
+
+Record each accepted finding in `config/healthcheck/accepted.json` with its original `since` date and tracking `issue` number. Healthcheck warns after 30 days so the operator can revisit the finding.
 
 ## What it checks
 
