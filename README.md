@@ -6,7 +6,7 @@ Public documentation site for the OpenClaw system — a modular AI assistant fra
 
 ## Live Site
 
-👉 [jeffsteinbok.github.io/octo-docs](https://jeffsteinbok.github.io/octo-docs/)
+👉 [octo.steinbok.net](https://octo.steinbok.net/)
 
 ## What's Here
 
@@ -32,8 +32,8 @@ External plugins (those in standalone repos like [`carapace-stock-quotes`](https
 flowchart LR
     subgraph private["Private source repo (octo)"]
         source["Source of truth<br/>plugins, agents, services,<br/>config, jobs, notes"]
-        extract["Extractors + sanitize<br/>tools/docs/extract, sanitize"]
-        render["Render Jekyll Markdown<br/>tools/docs/render/render_site.py"]
+        extract["Extract and sanitize"]
+        render["Render Jekyll Markdown"]
         artifact["GitHub artifact<br/>docs-site"]
         dispatch["repository_dispatch<br/>docs-site-ready"]
         source --> extract --> render --> artifact --> dispatch
@@ -41,7 +41,7 @@ flowchart LR
 
     subgraph public["Public repo: octo-docs"]
         pipeline["Docs Main Pipeline<br/>docs-main-pipeline.yml"]
-        scan["Secret scan<br/>TruffleHog"]
+        scan["Scan public Git history<br/>for verified credentials"]
         receive["Receive rendered pages<br/>generate-docs.yml"]
         commit["Commit pages<br/>to octo-docs/main"]
         deploy["Deploy Jekyll site<br/>GitHub Pages"]
@@ -50,7 +50,7 @@ flowchart LR
     end
 
     dispatch --> pipeline
-    artifact -. manual/local input .-> receive
+    artifact -. download .-> receive
 ```
 
 ## Repo Responsibilities
@@ -83,8 +83,8 @@ When the source repo changes, its docs pipeline:
 
 That triggers `.github/workflows/docs-main-pipeline.yml`, which orchestrates:
 
-1. **secret-scan** — TruffleHog scan of this repo
-2. **receive** — download, validate, and scan the `docs-site` artifact before copying pages into `docs/`
+1. **secret-scan** — TruffleHog scans the public repository’s Git history for verified credentials
+2. **receive** — download the `docs-site` artifact, validate its allowed paths and file types, and scan the downloaded files for credentials before copying pages into `docs/`
 3. **deploy** — publish the resulting site through GitHub Pages
 
 ### 3. Received docs are committed and deployed
@@ -128,7 +128,7 @@ The source repository’s docs-build workflow
 
 `.github/workflows/secret-scan.yml`
 
-- TruffleHog scan; fails on verified secrets and opens an issue on eligible runs
+- scans public Git history for verified credentials and opens an issue on eligible runs
 
 `.github/workflows/jekyll-gh-pages.yml`
 

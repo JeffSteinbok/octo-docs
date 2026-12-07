@@ -1,8 +1,8 @@
-# Sample workflow for building and deploying a Jekyll site to GitHub Pages
+# Build and publish the rendered documentation on GitHub Pages
 name: Deploy Jekyll with GitHub Pages dependencies preinstalled
 
 on:
-  # Called by the Generate Public Docs workflow after committing generated docs.
+  # Called by Docs Main Pipeline after receiving rendered pages, or for a deploy-only run.
   workflow_call:
     inputs:
       ref:
@@ -52,7 +52,7 @@ jobs:
     # Allow only one concurrent Pages deployment, queueing later runs behind the
     # in-progress one. Job-level concurrency (unlike top-level) IS honored in a
     # reusable workflow, preventing the "Deployment failed, try again later" race
-    # when multiple bundle-ready dispatches fire close together.
+    # when multiple docs-site-ready dispatches fire close together.
     # Do NOT cancel in-progress deployments so production deploys can finish.
     concurrency:
       group: "pages"

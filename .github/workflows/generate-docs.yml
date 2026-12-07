@@ -59,7 +59,7 @@ jobs:
             exit 1
           fi
           if [[ -z "$RUN_ID" ]]; then
-            RUN_ID="$(gh run list --repo JeffSteinbok/octo --workflow 'Build Docs Bundle' \
+            RUN_ID="$(gh run list --repo JeffSteinbok/octo --workflow docs-bundle.yml \
               --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId // ""')"
           fi
           if [[ ! "$RUN_ID" =~ ^[0-9]+$ ]]; then
