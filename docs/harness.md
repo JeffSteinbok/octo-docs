@@ -69,6 +69,19 @@ sequenceDiagram
 
 Octo·Orca runs in the Orca app and dispatches local Codex and Claude workers. To hand a request to OpenClaw, Orca invokes the local OpenClaw CLI targeting the relay agent with a `Handoff:` first line. OpenClaw sends requests back through its `orca_send` plugin, which delivers Orca mail. See [Robots](harness/robots) for the handoff details and [ChatGPT Connector](mcp-chatgpt#chatgpt-into-openclaw) for the Mac’s MCP and webhook services.
 
+## Shared tools on the Mac
+
+Use the shared Node 24 LTS install for repo checks. ShellCheck and actionlint live in the same account's local bin directory.
+
+```sh
+export PATH="$HOME/.local/toolchains/node-24/bin:$HOME/.local/bin:$PATH"
+node --version
+shellcheck --version
+actionlint --version
+```
+
+Claude Code reads `~/.claude/CLAUDE.md` and Codex reads `~/.codex/AGENTS.md`. Existing Orca-managed Codex account homes also carry the instructions because they set their own `CODEX_HOME`. Use these installs for checks, keep pip's user cache enabled across project virtual environments, and delete your own large scratch files when done. Keep toolchain and installer downloads out of session scratch.
+
 ## Weekly agent review
 
 Every Sunday evening, the [agent-review skill](https://github.com/JeffSteinbok/openclaw-hub/tree/main/skills/agent-review) scans the past week's session trajectories and memory for recurring tool failures, scheduled job errors, user corrections, and capability gaps. It files significant findings as issues and skips those that already have a matching open issue. An hour later, the `agent-review-labels` job uses a [decision model](decision-models) to suggest a category and flag possible duplicates. The gate is log-only while its decisions are evaluated.
