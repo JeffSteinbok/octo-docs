@@ -8,6 +8,10 @@ nav_order: 13
 
 [Subscribe (Atom)](release-notes.xml)
 
+## Week of Dec 7 – 13, 2026
+
+- **OpenClaw 2026.12.6 on macOS.** Octo upgraded the Gateway and its official plugins through the managed launcher and verified iMessage, Discord, Telegram, and scheduled jobs after the database migrations. [Health Check](https://octo.steinbok.net/healthcheck.html)
+
 ## Week of Nov 30 – Dec 6, 2026
 
 - **Orca owns the engineering workflow.** Octo retired its OpenClaw Issue Lifecycle workflow and moved issue triage, implementation, and review into Orca. The Orca bot publishes changes under its own GitHub App identity, `octo-orca[bot]`. The refreshed docs homepage offers separate starting points for new and existing OpenClaw users, and the Engineering Harness guide shows how findings become independently reviewed fixes. [Home](https://octo.steinbok.net/) · [Engineering Harness](https://octo.steinbok.net/harness.html)

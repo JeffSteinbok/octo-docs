@@ -7,7 +7,17 @@
   </author>
   <link rel="self" type="application/atom+xml" href="https://octo.steinbok.net/release-notes.xml" />
   <link rel="alternate" type="text/html" href="https://octo.steinbok.net/release-notes.html" />
-  <updated>2026-12-07T18:03:45-08:00</updated>
+  <updated>2026-12-09T00:56:01-08:00</updated>
+  <entry>
+    <title>Week of Dec 7 – 13, 2026</title>
+    <id>tag:octo.steinbok.net,2026-12-04:release-notes/2026-12-07</id>
+    <updated>2026-12-09T00:56:01-08:00</updated>
+    <link rel="alternate" type="text/html" href="https://octo.steinbok.net/release-notes.html#week-of-dec-7--13-2026" />
+    <content type="html">&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;OpenClaw 2026.12.6 on macOS.&lt;/strong&gt; Octo upgraded the Gateway and its official plugins through the managed launcher and verified iMessage, Discord, Telegram, and scheduled jobs after the database migrations. &lt;a href="https://octo.steinbok.net/healthcheck.html"&gt;Health Check&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+</content>
+  </entry>
   <entry>
     <title>Week of Nov 30 – Dec 6, 2026</title>
     <id>tag:octo.steinbok.net,2026-12-04:release-notes/2026-11-30</id>
@@ -130,18 +140,6 @@
 &lt;li&gt;&lt;strong&gt;Read-only Obsidian search.&lt;/strong&gt; Agents can search notes by text or tag, read recent notes, and follow backlinks. &lt;a href="https://octo.steinbok.net/plugins.html"&gt;Plugin Catalog&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Threaded Fastmail replies.&lt;/strong&gt; The Fastmail plugin can send replies that stay in the original mail thread. &lt;a href="https://github.com/JeffSteinbok/openclaw-hub"&gt;OpenClaw Hub&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Carapace Plugin SDK.&lt;/strong&gt; The initial SDK release gave OpenClaw plugin authors a way to generate command-line tools and discover tool contracts. &lt;a href="https://github.com/JeffSteinbok/carapace-plugin-sdk"&gt;Carapace Plugin SDK&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;
-</content>
-  </entry>
-  <entry>
-    <title>Week of May 4 – 10, 2026</title>
-    <id>tag:octo.steinbok.net,2026-12-04:release-notes/2026-05-04</id>
-    <updated>2026-12-04T20:38:30-08:00</updated>
-    <link rel="alternate" type="text/html" href="https://octo.steinbok.net/releases/2026-05.html#week-of-may-4--10-2026" />
-    <content type="html">&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;Package tracking from mail.&lt;/strong&gt; Mail actions can register shipments from email. The tracking plugin includes USPS, FedEx, and UPS lookups and lets external providers override the defaults. &lt;a href="https://octo.steinbok.net/services/fastmail-sse.html"&gt;Fastmail SSE&lt;/a&gt; · &lt;a href="https://github.com/JeffSteinbok/openclaw-hub"&gt;OpenClaw Hub&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Generated plugin CLIs.&lt;/strong&gt; Plugin authors can generate command-line tools from plugin metadata. Octo used them to run scheduled calendar refreshes without a model call. &lt;a href="https://octo.steinbok.net/clis.html"&gt;CLI Tools&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;HTML-to-PDF plugin.&lt;/strong&gt; OpenClaw Hub added PDF rendering as an agent tool. &lt;a href="https://github.com/JeffSteinbok/openclaw-hub"&gt;OpenClaw Hub&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 </content>
   </entry>
