@@ -23,7 +23,7 @@ Steward is a separate persona that maintains open-source repositories.
 
 Orca-Octo takes Octo issues from triage through deployment. It dispatches implementation workers, arranges independent reviews, makes configuration changes in health-checked steps, and maintains the docs. The owner approves changes and authorizes any administrative action. The Octo·Orca GitHub App identity is used for engineering writes. See [GitHub’s guide to installation access tokens](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-an-installation-access-token-for-a-github-app).
 
-The backlog sweep picks up `orca:approved` only when the approval came from the owner. Octo·Orca claims work with `orca:in-progress`, uses `orca:needs-human` for issues that need a decision, and honors `orca:skip`. Larger changes get a written plan on the Orca item for the owner’s approval before implementation. A worker commits locally, an independent reviewer checks the commit, and local checks must pass before pushing. Live changes require separate approval and health checks. Milestones go to one Discord #coding thread per issue through the Octo·Orca bridge. Orca-Octo replaced the old issue lifecycle workflow.
+The backlog sweep picks up `orca:approved` only when the approval came from the owner. Octo·Orca claims work with `orca:in-progress`, uses `orca:needs-human` for issues that need a decision, and honors `orca:skip`. Larger changes get a written plan on the Orca item for the owner’s approval before implementation. A worker commits locally, an independent reviewer checks the commit, and local checks must pass before pushing. Live changes require health checks. High-risk changes also require separate approval in Orca. Milestones go to one Discord #coding thread per issue through the Octo·Orca bridge. Orca-Octo replaced the old issue lifecycle workflow.
 
 ## Octo·Dot
 
@@ -46,7 +46,7 @@ See the [Engineering Harness](../harness) for the issue-to-publish sequence, inc
 
 ### Question and deploy approval
 
-Octo·Orca opens one pending question on an Orca item. The Owner can answer in Orca Desktop or Mobile, or use the matching Discord card with the Owner’s Discord account. A bot’s message can request a decision. Only an attributable owner response can supply it.
+Octo·Orca opens one pending question on an Orca item. The owner can answer in Orca Desktop or Mobile. Only low-risk questions can also have a Discord approval card. A bot’s message can request a decision. Only an attributable owner response can supply it.
 
 ```mermaid
 ---
@@ -67,7 +67,7 @@ sequenceDiagram
     O->>O: Open pending ask
     alt Orca Desktop or Mobile
         U->>O: Answer on item
-    else Discord card
+    else Low-risk Discord card
         O->>B: Card for this ask
         B->>U: Post card in Discord
         U->>B: Click in Discord
@@ -81,9 +81,22 @@ sequenceDiagram
 
 For a Discord answer, Discord delivers the button event to the bridge. The bridge checks the clicking account and card before signing. Octo·Orca runs the bridge verifier against the item’s current question revision. The verifier checks the signature, expiration and single use. Only a valid, non-audit receipt for the active question can supply a decision. Hold pauses the work. On approval for a live change, Octo·Orca takes a health baseline, applies the approved change and verifies health, waiting for readiness if the change restarts a service.
 
+### Approve from a phone
+
+For a high-risk change, Discord posts a notice with the item number. Open the item in Orca Mobile. A Discord reply, a GitHub issue label or a message relayed by a bot cannot approve this change.
+
+1. **Before leaving the Mac**, check that your phone is paired. For first-time pairing, open **Settings → Mobile** in Orca Desktop, choose **Generate QR code**, then scan it under **Pair Desktop** in Orca Mobile. Keep the code private.
+2. **Check access away from home.** Switch off Wi-Fi on the phone and try opening a current item over cellular. A local Wi-Fi connection alone won’t work away from home. If the item won’t load, wait until you can reach Orca.
+3. **Review the question.** Find the Octo·Orca item under **Needs you**. Check the repository, issue or PR, intended effect and the full change ID in the question’s context (for example, a repository and commit SHA). If anything is missing or has changed, choose **Hold** and request a fresh question.
+4. **Answer on the item.** Select the approving quick reply only for the change you reviewed. A typed comment doesn’t count. If the connection drops, reopen the item and check whether Orca recorded the answer before trying again.
+
+**What the verifier checks.** `verify-decision.sh` checks the latest question on the active item, its change ID and the owner’s device-attributed quick reply to that question. The answer must be at most 72 hours old, sometimes less. A different change ID needs a new question. Verification does not consume the answer, so the same answer can pass again while those checks hold.
+
+The verifier uses the same checks for desktop and mobile. Pairing, off-network access and an end-to-end phone answer remain untested on the owner’s device.
+
 ## Trust model
 
-Only the owner can approve, through an owner-authenticated channel or a GitHub approval label verified as applied by the owner. Messages from Octo and other robots are requests, never approvals. Display names, sender labels and shared accounts provide context. Approval requires verified owner attribution. The owner typing directly in ChatGPT supplies intent for the existing MCP tools. The bridge marks house control, message sends and reminders as write tools. ChatGPT may ask for confirmation depending on its settings. The bridge enforces per-client tool grants, and Hass Guard enforces the policy for home actions. An OAuth token and client ID identify the signed-in account and client. They cannot establish who wrote a specific request. Pushes, deployments, restarts and other privileged actions require separate owner approval under the same rules. A local process has the authority of its configured access on that machine. See the [Security Model](../security-model) for the enforced boundaries.
+Only the owner can approve, through an owner-authenticated channel or a GitHub approval label verified as applied by the owner. Messages from Octo and other robots are requests, never approvals. Display names, sender labels and shared accounts provide context. Approval requires verified owner attribution. The owner typing directly in ChatGPT supplies intent for the existing MCP tools. The bridge marks house control, message sends and reminders as write tools. ChatGPT may ask for confirmation depending on its settings. The bridge enforces per-client tool grants, and Hass Guard enforces the policy for home actions. An OAuth token and client ID identify the signed-in account and client. They cannot establish who wrote a specific request. High-risk deployments and restarts require the owner’s Orca app approval. A local process has the authority of its configured access on that machine. See the [Security Model](../security-model) for the enforced boundaries.
 
 ## Adding a robot
 

@@ -7,7 +7,7 @@ has_children: true
 
 # Engineering Harness
 
-Octo turns recurring failures and operational drift into reviewed fixes. Scheduled checks collect evidence, findings become GitHub issues when they need action, and the owner approves which issues to work on. Octo·Orca coordinates implementation, independent review, and health-checked deployment. The [Discord bridge](https://github.com/JeffSteinbok/orca-discord-bridge) carries progress, and the owner can answer in Orca or on a Discord approval card. Incidents also feed back into the checks, so the next rollout can catch the same failure earlier.
+Octo turns recurring failures and operational drift into reviewed fixes. Scheduled checks collect evidence, findings become GitHub issues when they need action, and the owner approves which issues to work on. Octo·Orca coordinates implementation, independent review, and health-checked deployment. The [Discord bridge](https://github.com/JeffSteinbok/orca-discord-bridge) carries progress, and the owner can answer in Orca or, for low-risk questions, on a Discord approval card. Incidents also feed back into the checks, so the next rollout can catch the same failure earlier.
 
 <style>
 .harness-diagram .mermaid > svg {
@@ -41,7 +41,7 @@ config:
 ---
 sequenceDiagram
     accTitle: From GitHub issue to reviewed change
-    accDescr: The owner answers in Orca or on a Discord card. Orca verifies Discord replies and coordinates a fix before workers publish as the Octo Orca GitHub App.
+    accDescr: The owner answers in Orca or on a low-risk Discord card. Orca verifies Discord replies and coordinates a fix before workers publish as the Octo Orca GitHub App.
     participant G as GitHub
     participant O as Octo·Orca
     participant B as Discord bridge
@@ -50,7 +50,7 @@ sequenceDiagram
     O->>O: Open item question
     alt Orca Desktop or Mobile
         U->>O: Answer on item
-    else Discord card
+    else Low-risk Discord card
         O->>B: Send pending ask
         B->>U: Post card
         U->>B: Click in Discord
@@ -86,11 +86,13 @@ Claude Code reads `~/.claude/CLAUDE.md` and Codex reads `~/.codex/AGENTS.md`. Ex
 
 Every Sunday evening, the [agent-review skill](https://github.com/JeffSteinbok/openclaw-hub/tree/main/skills/agent-review) scans the past week's session trajectories and memory for recurring tool failures, scheduled job errors, user corrections, and capability gaps. It files significant findings as issues and skips those that already have a matching open issue. An hour later, the `agent-review-labels` job uses a [decision model](decision-models) to suggest a category and flag possible duplicates. The gate is log-only while its decisions are evaluated.
 
-[Octo·Orca](harness/robots) sweeps the backlog for owner-approved issues. Larger changes get an approved written plan. Implementation happens in a separate worktree, an independent reviewer checks the commit, and required checks run before publishing. Changes to running services have their own approval and health checks.
+[Octo·Orca](harness/robots) sweeps the backlog for owner-approved issues. Larger changes get an approved written plan. Implementation happens in a separate worktree, an independent reviewer checks the commit, and required checks run before publishing. Changes to running services get health checks. High-risk changes also need separate approval in Orca.
 
 ## Discord approvals and GitHub identity
 
-Octo·Orca uses the [Discord bridge](https://github.com/JeffSteinbok/orca-discord-bridge) to post milestones and approval cards in Discord’s `#coding` channel, with one thread per issue or item. The owner can answer on the pending item in Orca Desktop or Mobile, or press a button on its Discord card. Both routes resolve the same Orca item decision. For Discord, Orca checks the bridge’s signed, non-audit receipt against the exact pending question before acting. See [Question and deploy approval](harness/robots#question-and-deploy-approval).
+Octo·Orca posts milestones through the [Discord bridge](https://github.com/JeffSteinbok/orca-discord-bridge) in Discord’s `#coding` channel, with one thread per issue or item. For high-risk questions, Discord carries only a notice. The owner answers in Orca Desktop or [Orca Mobile](harness/robots#approve-from-a-phone).
+
+For low-risk questions, the owner can also use a Discord card. Orca checks the bridge’s signed, non-audit receipt against the exact pending question before acting. See [Question and deploy approval](harness/robots#question-and-deploy-approval).
 
 Workers make engineering writes through the Octo·Orca GitHub App. GitHub API requests and HTTPS Git pushes use short-lived installation tokens for `octo-orca[bot]`. OpenClaw’s GitHub issue tools and selected scheduled jobs use the separate `octo-openclaw[bot]` App. A separate upstream credential remains in use for OpenClaw project work as the legacy account is retired. Approval labels count when the timeline attributes them to the Owner’s GitHub account.
 
