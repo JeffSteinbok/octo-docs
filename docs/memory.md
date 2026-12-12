@@ -83,13 +83,13 @@ changes to them, so memory files are versioned along with everything else:
 | `couple` | 0 | — | — | Yes |
 | `external` | 0 | — | — | Yes |
 | `family` | 0 | — | — | Yes |
-| `finance` | 213 | 2026-05-06 | 2026-12-10 | Yes |
+| `finance` | 214 | 2026-05-06 | 2026-12-11 | Yes |
 | `group` | 0 | — | — | Yes |
 | `hass-hooks` | 0 | — | — | — |
 | `hassonic` | 0 | — | — | Yes |
 | `mail` | 0 | — | — | Yes |
 | `mail-reader` | 0 | — | — | Yes |
-| `main` | 189 | 2026-03-01 | 2026-12-08 | Yes |
+| `main` | 190 | 2026-03-01 | 2026-12-11 | Yes |
 | `partner` | 0 | — | — | Yes |
 | `partner-mail` | 0 | — | — | — |
 | `relay` | 0 | — | — | Yes |
