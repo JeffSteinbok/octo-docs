@@ -110,18 +110,19 @@ without an explicit mapping.
 The service and plugin policies apply separately. The default account retains
 its legacy broker endpoint for existing callers.
 
-### Pending plugin upgrade
+### M365 release and Inbox rules
 
-As of November 26, 2026 (Pacific), Octo's OpenClaw plugin is on 1.4.1.
-The multi-account broker deployment is separate from the pending plugin
-upgrade to 1.5.x. Before upgrading, review the following settings for the
-default account and each mapped account.
+The local release procedure pins
+the OpenClaw plugin, calendar CLI, token broker and verified login to one
+reviewed source revision. The plugin and broker use separate release links.
+The broker needs Node's `--preserve-symlinks-main` so its startup check sees
+the same path as LaunchAgent.
 
-- Set `allowCalendarDeletion: true` only for accounts that require event
-  deletion or cancellation. Those actions still require direct consent.
-- For accounts that save attachments locally, set `attachmentSaveDirectory`
-  to a distinct, existing private absolute directory on a filesystem that
-  supports hard links. On Unix, use mode `0700`.
+Outlook Inbox rules run at Microsoft, independently of webhook mail rules.
+The primary account enables rule reads and edits only on verified messages
+from Jeff to main. The partner account retains its existing features.
+Calendar deletion still requires explicit confirmation on either account.
+Local attachment access is unchanged.
 
 See the [Carapace Microsoft 365 setup guide](https://github.com/JeffSteinbok/carapace-m365#calendar-deletion-and-attachment-storage).
 
