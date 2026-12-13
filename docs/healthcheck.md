@@ -49,10 +49,20 @@ Each step declares its expected changes, including whether a restart is expected
 
 ### Firewall and Code Mode
 
-The firewall check reads the macOS pf configuration and checks the Octo
-anchor against the installed rules' recorded checksum. It detects missing or
-changed files. Checking the kernel's loaded rules requires administrator
-access. Update the recorded checksum after intentional rule changes.
+`sv.firewall` checks that the `net.steinbok.pf` LaunchDaemon loads
+`/etc/pf.octo.conf` at startup, that the file contains the Apple and Octo
+anchors and that the Octo rules match their recorded checksum. The hourly
+connection watcher sends failures to Discord #octo-status. Update its copies
+of `connection-watch.py` and `firewall_status.py` in `~/.openclaw/scripts`
+together. Update the checksum after intentional rule changes.
+
+For an existing installation that appended Octo rules to Apple's file, run
+`scripts/setup-firewall.sh --migrate` once as octo. It asks for the admin
+password twice, backs up the old settings, restores stock `/etc/pf.conf`
+and starts the boot job with the separate file. It checks the running
+firewall, the Octo anchor and the inbound block rule with admin privileges.
+If those checks fail it restores the previous settings. Routine checks read
+files only and cannot detect changes made solely in the kernel.
 
 Before an OpenClaw upgrade, take a baseline with `ag.code_mode` enabled.
 The probe uses the installed OpenClaw release to resolve configured model
