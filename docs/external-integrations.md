@@ -89,7 +89,7 @@ same-user process from reading a file.
 - Webhooks enter only through webhook-proxy (or the dedicated M365 service); `/hooks` is blocked at Funnel.
 - The proxy matches routes by exact path, accepts only `POST`, caps bodies at 1 MiB, and locks a client out for 5
   minutes after 10 failed auth attempts in a minute.
-- GitHub issue intake and approvals run through [Octo·Orca](harness/robots). The old issue webhook route has been retired.
+- GitHub issue intake and approvals run through [Octo-Orca](harness/robots). The old issue webhook route has been retired.
 - `hooks.allowedAgentIds` lists only the agents hooks may run; `main` can never be started by a hook.
 - Home Assistant posts to the proxy on the LAN with its own token, not to the Gateway.
 

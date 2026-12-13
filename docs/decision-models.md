@@ -49,4 +49,4 @@ Start in log-only mode and compare the answers with what you would want the auto
 
 Decide what happens if the model is unavailable before you let the gate act. If you choose a hosted provider, review what the automation sends and limit it to the facts the provider needs to answer the question.
 
-Next, see [Robots](harness/robots) for how Octo·Orca handles approved engineering work.
+Next, see [Robots](harness/robots) for how Octo-Orca handles approved engineering work.
