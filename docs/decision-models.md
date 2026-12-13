@@ -21,21 +21,21 @@ A decision model answers a narrow, structured question, such as whether an item 
 
 An enforcing gate can affect the workflow. A log-only gate records what it would decide while the workflow follows its existing behavior.
 
-| Gate | Question | Status |
-|---|---|---|
-| Hass Guard | Can this Home Assistant action proceed without confirmation? | Enforcing, with some checks in log-only mode |
-| Hass Alert Gate | Is this event worth a notification? | Log-only |
-| Session topic labels | Which topic best describes this session? | Log-only |
-| Weekly agent review | How should this issue be labeled or grouped with similar issues? | Log-only |
-| Evening-briefing events | Should this event appear as a commitment or as an informational item? | Log-only |
-| Heartbeat Gate | Does anything need immediate attention? | Log-only |
-| Mail Notify Gate | Is this email worth a notification? | Enforcing |
-| USPS Mail Gate | How should this incoming mail be prioritized and routed? | Log-only |
-| Approval Gate | Does the reply approve the proposed action? | Log-only |
-| Family Request Gate | How should the assistant handle this request? | Log-only |
-| Unhandled mail | Does this otherwise unmatched email warrant a notification? | Enforcing |
-| Octo inbox | Does this inbox message need attention? | Log-only |
-| Lobster changelog | Is this changelog entry relevant to Octo? | Log-only |
+| Gate | Question |
+|---|---|
+| [Hass Guard](plugins/hass-guard) | Can this Home Assistant action proceed without confirmation? |
+| [Hass Alert Gate](plugins/hass-alert-gate) | Is this event worth a notification? |
+| Session topic labels | Which topic best describes this session? |
+| Weekly agent review | How should this issue be labeled or grouped with similar issues? |
+| Evening-briefing events | Should this event appear as a commitment or as an informational item? |
+| [Heartbeat Gate](plugins/heartbeat-gate) | Does anything need immediate attention? |
+| [Mail Notify Gate](plugins/mail-notify-gate) | Is this email worth a notification? |
+| [USPS Mail Gate](plugins/usps-mail-gate) | How should this incoming mail be prioritized and routed? |
+| [Approval Gate](plugins/approval-gate) | Does the reply approve the proposed action? |
+| [Family Request Gate](plugins/family-request-gate) | How should the assistant handle this request? |
+| Unhandled mail | Does this otherwise unmatched email warrant a notification? |
+| Octo inbox | Does this inbox message need attention? |
+| Lobster changelog | Is this changelog entry relevant to Octo? |
 
 ## From a script
 

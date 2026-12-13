@@ -74,23 +74,3 @@ changes to them, so memory files are versioned along with everything else:
 | `agents/*/MEMORY.md` | Yes |
 | `agents/*/memory/YYYY-MM-DD.md` | Yes |
 | `agents/*/DREAMS.md` | Yes |
-
-## Memory by Agent
-
-| Agent | Daily notes | Earliest | Latest | Dream Diary |
-|-------|-------------|----------|--------|-------------|
-| `coding` | 6 | 2026-05-04 | 2026-08-06 | Yes |
-| `couple` | 0 | — | — | Yes |
-| `external` | 0 | — | — | Yes |
-| `family` | 0 | — | — | Yes |
-| `finance` | 215 | 2026-05-06 | 2026-12-12 | Yes |
-| `group` | 0 | — | — | Yes |
-| `hass-hooks` | 0 | — | — | — |
-| `hassonic` | 0 | — | — | Yes |
-| `mail` | 0 | — | — | Yes |
-| `mail-reader` | 0 | — | — | Yes |
-| `main` | 190 | 2026-03-01 | 2026-12-11 | Yes |
-| `partner` | 0 | — | — | Yes |
-| `partner-mail` | 0 | — | — | — |
-| `relay` | 0 | — | — | Yes |
-| `root` | 25 | 2026-03-13 | 2026-08-26 | Yes |

@@ -8,7 +8,7 @@ nav_order: 7
 
 Plugins add tools and other capabilities to OpenClaw agents, such as reading mail, controlling the house or tracking a package. This page lists the plugins Octo runs and links to each one's documentation. For instruction files that tell agents how to use these tools, see [Skills](skills).
 
-Octo publishes **33 plugins**, grouped by where they come from.
+Octo publishes **33 plugins**.
 
 
 ## 🌐 Built-in
@@ -61,13 +61,20 @@ Plugins whose source is private to the `octo` repo, often because they are still
 
 | | Plugin | Description | Docs |
 |---|--------|-------------|------|
-| ✅ | [Approval Gate](plugins/approval-gate) | Checks explicit OpenClaw upgrade approval in log or enforce mode. | [Read docs](plugins/approval-gate) |
 | 🗄️ | [Config Backup](plugins/config-backup) | Commits OpenClaw's config and the agent workspaces to Git, only when something has changed. | [Read docs](plugins/config-backup) |
-| 👪 | [Family Request Gate](plugins/family-request-gate) | Logs a decision-model handle, ask-the-owner or refuse verdict for each request a person sends the family or group agent, next to what the agent did. Log-only. | [Read docs](plugins/family-request-gate) |
 | 🐙 | [GitHub](plugins/github) | Create, read, update, comment on, close and list GitHub issues. | [Read docs](plugins/github) |
+| 🐋 | [Orca Send](plugins/orca-send) | Lets the main agent send status and questions to an allowlisted Orca bot through a structured tool. | [Read docs](plugins/orca-send) |
+
+## Gates
+
+These plugins use [decision models](decision-models) to evaluate actions and notifications.
+
+| | Plugin | Description | Docs |
+|---|--------|-------------|------|
+| ✅ | [Approval Gate](plugins/approval-gate) | Checks explicit OpenClaw upgrade approval in log or enforce mode. | [Read docs](plugins/approval-gate) |
+| 👪 | [Family Request Gate](plugins/family-request-gate) | Logs a decision-model handle, ask-the-owner or refuse verdict for each request a person sends the family or group agent, next to what the agent did. Log-only. | [Read docs](plugins/family-request-gate) |
 | 🚨 | [Hass Alert Gate](plugins/hass-alert-gate) | Decides whether a Home Assistant camera event is worth telling the owner about before the hass-hooks agent runs. Skips the full agent turn for events that would end in NO_REPLY. | [Read docs](plugins/hass-alert-gate) |
 | 🛡️ | [Hass Guard](plugins/hass-guard) | Limits the agents behind Hassonic and the Octo MCP (`hassonic` and `external`) to an allowlist of Home Assistant actions, and blocks any action their decision model doesn't rate safe. | [Read docs](plugins/hass-guard) |
 | 💓 | [Heartbeat Gate](plugins/heartbeat-gate) | Decides whether a heartbeat has anything urgent enough to message the owner about, from hard facts rather than a full LLM turn. | [Read docs](plugins/heartbeat-gate) |
 | 📨 | [Mail Notify Gate](plugins/mail-notify-gate) | Decides whether an email handed off by a mail rule is worth texting the owner about, before the main agent runs. | [Read docs](plugins/mail-notify-gate) |
-| 🐋 | [Orca Send](plugins/orca-send) | Lets the main agent send status and questions to an allowlisted Orca bot through a structured tool. | [Read docs](plugins/orca-send) |
 | 📮 | [USPS Mail Gate](plugins/usps-mail-gate) | Logs a decision-model importance and recipient for each mailpiece in the USPS Informed Delivery digest, next to what usps-mail's rules decided. Log-only. | [Read docs](plugins/usps-mail-gate) |
