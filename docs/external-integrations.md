@@ -112,17 +112,20 @@ its legacy broker endpoint for existing callers.
 
 ### M365 release and Inbox rules
 
-The local release procedure pins
-the OpenClaw plugin, calendar CLI, token broker and verified login to one
-reviewed source revision. The plugin and broker use separate release links.
-The broker needs Node's `--preserve-symlinks-main` so its startup check sees
-the same path as LaunchAgent.
+The local release procedure
+keeps separate links for the Gateway plugin and broker. The offline 2.0
+candidate updates the plugin and calendar CLI. The 1.7.0 broker and its
+login helper stay unchanged. The broker needs Node's
+`--preserve-symlinks-main` so its startup check sees the LaunchAgent path.
 
 Outlook Inbox rules run at Microsoft, independently of webhook mail rules.
-The primary account enables rule reads and edits only on verified messages
-from Jeff to main. The partner account retains its existing features.
+The five-feature Gateway registers no Inbox rule tools and grants no rule
+access. The partner retains its three existing features.
 Calendar deletion still requires explicit confirmation on either account.
-Local attachment access is unchanged.
+Local transfers and report attachment access stay disabled. Finance retains
+the download tool in both policy layers, but the plugin rejects downloads
+without a configured private root. The scheduler hold
+must clear before any migration. The work calendar remains a separate tool.
 
 See the [Carapace Microsoft 365 setup guide](https://github.com/JeffSteinbok/carapace-m365#calendar-deletion-and-attachment-storage).
 
@@ -204,7 +207,7 @@ Every Funnel change is checked two ways:
 
 ## Calendars
 
-Main and Family use the `m365` plugin's `outlook_query_events` for date-specific
+Main and Family use the `m365` plugin's `m365_calendars_query_events` for date-specific
 availability on the personal and family calendars. It uses inclusive Pacific
 dates and pages through Microsoft Graph results. The `outlook-work-calendar`
 plugin reads the published work calendar with future coverage through 27 days
