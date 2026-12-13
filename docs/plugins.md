@@ -8,7 +8,7 @@ nav_order: 7
 
 Plugins add tools and other capabilities to OpenClaw agents, such as reading mail, controlling the house or tracking a package. This page lists the plugins Octo runs and links to each one's documentation. For instruction files that tell agents how to use these tools, see [Skills](skills).
 
-Octo publishes **33 plugins**.
+Octo publishes **34 plugins**.
 
 
 ## 🌐 Built-in
@@ -35,6 +35,7 @@ Plugins the owner maintains in public repos ([JeffSteinbok](https://github.com/J
 | 🏠 | [Home Assistant](https://github.com/JeffSteinbok/openclaw-hub/tree/main/plugins/homeassistant) | Control devices, query state, and inspect activity in Home Assistant | [GitHub ↗](https://github.com/JeffSteinbok/openclaw-hub/tree/main/plugins/homeassistant) |
 | 📷 | [Home Assistant – LLM Vision](https://github.com/JeffSteinbok/openclaw-hub/tree/main/plugins/llmvision) | Analyze camera images with AI, query the LLM Vision event timeline, and add timeline events, through Home Assistant's LLM Vision integration. | [GitHub ↗](https://github.com/JeffSteinbok/openclaw-hub/tree/main/plugins/llmvision) |
 | 🗓️ | [ICS Calendar](https://github.com/JeffSteinbok/openclaw-hub/tree/main/plugins/ics-calendar) | Fetch upcoming events from a published ICS calendar feed | [GitHub ↗](https://github.com/JeffSteinbok/openclaw-hub/tree/main/plugins/ics-calendar) |
+| 🖍️ | [Image Annotation](https://github.com/JeffSteinbok/openclaw-hub/tree/main/plugins/image-annotation) | Draw boxes, circles, arrows and labels on saved camera images. | [GitHub ↗](https://github.com/JeffSteinbok/openclaw-hub/tree/main/plugins/image-annotation) |
 | 📧 | [Microsoft 365](https://github.com/JeffSteinbok/carapace-m365) | Mail, calendar, tasks, and OneDrive tools via Microsoft Graph | [GitHub ↗](https://github.com/JeffSteinbok/carapace-m365) |
 | 📓 | [Obsidian Vault](https://github.com/JeffSteinbok/carapace-obsidian) | Read-only search and reading of an Obsidian vault | [GitHub ↗](https://github.com/JeffSteinbok/carapace-obsidian) |
 | 🛰️ | [Octo Satellite](https://github.com/JeffSteinbok/openclaw-hub/tree/main/plugins/octo-satellite) | Amazon order and Monarch Money finance tools, served through the Octo Satellite service so the Gateway never holds those passwords. | [GitHub ↗](https://github.com/JeffSteinbok/openclaw-hub/tree/main/plugins/octo-satellite) |
