@@ -10,7 +10,10 @@ nav_order: 13
 
 ## Week of Dec 7 – 13, 2026
 
-- **OpenClaw 2026.12.6 on macOS.** Octo upgraded the Gateway and its official plugins through the managed launcher and verified iMessage, Discord, Telegram, and scheduled jobs after the database migrations. [Health Check](https://octo.steinbok.net/healthcheck.html)
+- **Microsoft 365 2.0 on ClawHub.** All 43 tools now use names like `m365_mail_read`, and feature names match Microsoft Graph scopes such as `Mail.Read`. The old names no longer work. Use the VS Code migration agent to preview changes to your settings, prompts, and scripts before upgrading. [Microsoft 365](https://clawhub.ai/jeffsteinbok/plugins/carapace-m365) · [Migration guide](https://github.com/JeffSteinbok/carapace-m365/blob/main/migration/1_7_to_2_0.md)
+- **Obsidian Vault debuts on ClawHub.** Search and read notes from OpenClaw with writes disabled by default. Version 1.0.3 includes a security fix for how the plugin reads and indexes note metadata. [Obsidian Vault](https://clawhub.ai/jeffsteinbok/plugins/carapace-obsidian)
+- **Folder access without a restart.** Agent Filesystem Guard lets you grant an agent read-only or read-write access to a specific folder while keeping its standard file tools confined to the workspace. Changes take effect immediately and survive restarts. [Security Model](https://octo.steinbok.net/security-model.html)
+- **OpenClaw 2026.12.6 and 2026.12.10 on macOS.** Octo verified iMessage, Discord, Telegram, and scheduled jobs after the 2026.12.6 database migrations. For 2026.12.10, the upgrade checks also verify that the Gateway and five official plugins match the expected versions. [Health Check](https://octo.steinbok.net/healthcheck.html)
 
 ## Week of Nov 30 – Dec 6, 2026
 

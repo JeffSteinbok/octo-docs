@@ -7,14 +7,17 @@
   </author>
   <link rel="self" type="application/atom+xml" href="https://octo.steinbok.net/release-notes.xml" />
   <link rel="alternate" type="text/html" href="https://octo.steinbok.net/release-notes.html" />
-  <updated>2026-12-09T00:56:01-08:00</updated>
+  <updated>2026-12-14T08:23:01-08:00</updated>
   <entry>
     <title>Week of Dec 7 – 13, 2026</title>
     <id>tag:octo.steinbok.net,2026-12-04:release-notes/2026-12-07</id>
-    <updated>2026-12-09T00:56:01-08:00</updated>
+    <updated>2026-12-14T08:23:01-08:00</updated>
     <link rel="alternate" type="text/html" href="https://octo.steinbok.net/release-notes.html#week-of-dec-7--13-2026" />
     <content type="html">&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;OpenClaw 2026.12.6 on macOS.&lt;/strong&gt; Octo upgraded the Gateway and its official plugins through the managed launcher and verified iMessage, Discord, Telegram, and scheduled jobs after the database migrations. &lt;a href="https://octo.steinbok.net/healthcheck.html"&gt;Health Check&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Microsoft 365 2.0 on ClawHub.&lt;/strong&gt; All 43 tools now use names like &lt;code&gt;m365_mail_read&lt;/code&gt;, and feature names match Microsoft Graph scopes such as &lt;code&gt;Mail.Read&lt;/code&gt;. The old names no longer work. Use the VS Code migration agent to preview changes to your settings, prompts, and scripts before upgrading. &lt;a href="https://clawhub.ai/jeffsteinbok/plugins/carapace-m365"&gt;Microsoft 365&lt;/a&gt; · &lt;a href="https://github.com/JeffSteinbok/carapace-m365/blob/main/migration/1_7_to_2_0.md"&gt;Migration guide&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Obsidian Vault debuts on ClawHub.&lt;/strong&gt; Search and read notes from OpenClaw with writes disabled by default. Version 1.0.3 includes a security fix for how the plugin reads and indexes note metadata. &lt;a href="https://clawhub.ai/jeffsteinbok/plugins/carapace-obsidian"&gt;Obsidian Vault&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Folder access without a restart.&lt;/strong&gt; Agent Filesystem Guard lets you grant an agent read-only or read-write access to a specific folder while keeping its standard file tools confined to the workspace. Changes take effect immediately and survive restarts. &lt;a href="https://octo.steinbok.net/security-model.html"&gt;Security Model&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;OpenClaw 2026.12.6 and 2026.12.10 on macOS.&lt;/strong&gt; Octo verified iMessage, Discord, Telegram, and scheduled jobs after the 2026.12.6 database migrations. For 2026.12.10, the upgrade checks also verify that the Gateway and five official plugins match the expected versions. &lt;a href="https://octo.steinbok.net/healthcheck.html"&gt;Health Check&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 </content>
   </entry>
