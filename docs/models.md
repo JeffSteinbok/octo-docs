@@ -78,7 +78,7 @@ Settings for speaking replies aloud (text-to-speech) and real-time voice convers
 | Setting | Value |
 |---------|-------|
 | Provider | `openai` |
-| Model | `gpt-live-1-codex` |
+| Model | `gpt-live-1.1-codex` |
 | Mode | `realtime` |
 | Transport | `gateway-relay` |
 | Brain agent | `agent-consult` |
