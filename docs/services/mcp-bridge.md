@@ -35,6 +35,18 @@ Reads call OpenClaw tools directly under the deliberately limited `external` age
 | `send_message` | sends things | `send` | Direct Gateway `send` to a named destination from the private destinations file; no AI involved |
 | `set_reminder` | schedules a message | `reminder` | One-time text to Jeff, defaulting to iMessage |
 | `ping` | read-only | built in | Reachability |
+| `sync_context` | writes data | `context` | Validates and saves incremental Dot updates in a separate local store |
+| `context_sync_status` | read-only | `context` | Last successful sync and outstanding conflict IDs and revisions |
+
+### Private Dot extension
+
+The ChatGPT setup guide describes daily use. Only the registered Dot client has context grants. Neither handler asks an agent, invokes a Gateway tool or changes Octo memory. The bridge searches the main agent's MEMORY.md and Markdown memory notes locally for matching topics in facts and preferences. It compares normalized values, so paraphrases can be missed and older notes can raise false alarms. Content filters are heuristic. Send only non-sensitive, single-topic summaries.
+
+SQLite transactions in the private `~/.openclaw/dot-context` directory preserve revision history for the latest update of each ID, including tombstones. A disputed correction keeps the prior accepted version alongside the conflict. Expired text disappears from queries immediately and is cleared on the next sync. Reuse stable IDs because the store permits 2,048 distinct IDs including tombstones. Main can use `dot-context-search tea` or a local job can import `searchContext(query)` from `dist/context-search.js`. Results are labelled untrusted data and never authorize actions.
+
+The generic bridge lives in openclaw-hub. Run `services/mcp-bridge/build.sh <new-staging-directory>` from Octo with Node 24 and a warm npm cache. The script exports a pinned bridge revision from a local clone (override with `HUB_REPO`), applies the private registration patch and runs the TypeScript build and complete bridge tests offline. When updating the pin, review the patch against upstream and rerun the suite.
+
+The private LaunchAgent build uses `dist`, `package.json` and `node_modules` from the staged `services/mcp-bridge` directory under `~/.openclaw/mcp-bridge-app`. The generic build alone cannot load these tool definitions. Keep the previous build, plist and tool file together for rollback. Treat installation, restart and grants as one approval-gated rollout. Check the bridge with step `mcp-dot-context` and the main-only search command with `main-dot-context-search`. Restore the prior files and grants on failure and verify recovery. Preserve the separate SQLite store.
 
 Bridge 0.3.3 persists pending reminders in the private paired-device directory
 and resumes them after restart. It delivers through the existing Gateway device

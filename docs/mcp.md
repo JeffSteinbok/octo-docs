@@ -13,7 +13,7 @@ Octo is useful to more than the people who message it. Other agents can use it t
 else that speaks remote MCP ([Model Context Protocol](https://modelcontextprotocol.io/)) with OAuth.
 
 They reach Octo through the **Octo MCP**: a small, OAuth-protected MCP server published on Tailscale Funnel at
-`https://<funnel-host>/mcp`. It offers six curated tools, not OpenClaw's whole tool list, and anything that needs
+`https://<funnel-host>/mcp`. It offers eight curated tools, not OpenClaw's whole tool list, and anything that needs
 judgment goes to a deliberately limited OpenClaw agent, `external`.
 
 The server is [mcp-bridge](services/mcp-bridge), a generic service in
@@ -61,6 +61,8 @@ confirmed.
 | `control_house` | changes things | ChatGPT asks first | Your request goes to the `external` agent as quoted data; every Home Assistant action passes through [Hass Guard](plugins/hass-guard), which blocks anything off its allowlist or not rated routine |
 | `send_message` | sends things | ChatGPT asks first | The bridge sends directly through the Gateway to a **named destination** (iMessage or Discord); no AI picks the recipient |
 | `set_reminder` | schedules a message | ChatGPT asks first | The bridge schedules a one-time reminder for the owner using `text`, offset-aware `time`, and optional `channel`. iMessage is the default and Discord goes to the owner's DM |
+| `sync_context` | changes data | ChatGPT may ask | Stores incremental updates as untrusted data, separately from Octo memory. See [daily context](mcp-chatgpt#daily-incremental-context). |
+| `context_sync_status` | read-only | none | Reports sync time and conflict IDs and revisions |
 | `ping` | read-only | none | Reachability check |
 
 The server also sends MCP **instructions** when ChatGPT connects, saying what Octo is for and what it can't do (email,
@@ -81,7 +83,7 @@ Octo.
   `send_message` only accepts destination names (configured household recipients and a Discord channel); the handles and
   channel IDs live in a private file on the Mac mini (mode 600, never in a repo), and the bridge calls the Gateway's `send`
   itself. One tool covers both iMessage and Discord, so adding a destination doesn't add a tool.
-- **One honest annotation per tool.** `control_house`, `send_message`, and `set_reminder` are marked as changing things even though
+- **One honest annotation per tool.** `control_house`, `send_message`, `set_reminder` and `sync_context` are marked as changing things even though
   that costs a confirmation every time. Marking them read-only would remove the prompt and your check on them.
 
 ## A separate agent, on purpose
@@ -137,7 +139,7 @@ OpenClaw command.
 ## What the server checks
 
 Starting with mcp-bridge 0.3.2, the bridge uses the verified token's `client_id` to select grants from `clientTools`
-in the bridge’s tool configuration. OctoDot has access to all six tools above.
+in the bridge’s tool configuration. OctoDot has access to all eight tools above.
 Authenticated clients with an unlisted or missing client ID can list and call
 only `ping`. Calls to other tools are refused and logged with the client ID.
 Grants follow the OAuth client registration across devices. The WorkOS user
@@ -160,7 +162,7 @@ service refuses to start: it never serves `/mcp` unauthenticated.
 
 ## Build your own
 
-Nothing in mcp-bridge is specific to Octo. If you run OpenClaw and want ChatGPT, Claude or another agent to use it,
+The upstream bridge is generic. Octo adds a private extension for Dot context. If you run OpenClaw and want ChatGPT, Claude or another agent to use it,
 these parts are reusable as they are:
 
 | Part | What you get |

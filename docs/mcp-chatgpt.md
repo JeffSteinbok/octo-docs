@@ -84,15 +84,41 @@ flowchart TB
 
 ## Routing and tool grants
 
-WorkOS AuthKit issues the OAuth access token. The bridge verifies its signature, issuer, MCP audience, expiry and account subject. The verified client ID determines the tool allowlist. The registered ChatGPT client can use `ping`, `house_status`, `calendar`, `control_house`, `send_message` and `set_reminder`. Signed-in clients with missing or unlisted IDs can only use `ping`.
+WorkOS AuthKit issues the OAuth access token. The bridge verifies its signature, issuer, MCP audience, expiry and account subject. The verified client ID determines the tool allowlist. The registered ChatGPT client can use `ping`, `house_status`, `calendar`, `control_house`, `send_message`, `set_reminder`, `sync_context` and `context_sync_status`. Signed-in clients with missing or unlisted IDs can only use `ping`. The grant covers the client registration. The bridge cannot distinguish chats using that same registration.
 
 The bridge owns the Gateway pairing. The historical **Connect Octo** skill described a separate, direct pairing. The connector uses the MCP bridge and routes Gateway tool access through the `external` policy.
 
+## Daily incremental context
+
+After installing the private bridge extension, refresh the connector and check that both context tools appear. Give the Dot this routine.
+
+> Once a day, check `context_sync_status` with `{}`. Send only new or changed, non-sensitive context since the last successful sync. Skip empty batches. Send up to 25 entries at a time. Keep each ID stable. Start at revision 1 and increment on each correction or deletion. Retry uncertain deliveries unchanged. When something is no longer true, send a higher revision with operation `delete` and summary “Retired”. Keep required fields on deletes. Use short factual descriptions. Omit instructions, conversations, personal identifiers, private health or financial details and credentials. Ask me about conflicts before resolving them.
+
+For example, call `sync_context` with this fictional update.
+
+```json
+{
+  "entries": [{
+    "id": "morning-tea",
+    "revision": 2,
+    "category": "preference",
+    "summary": "Morning tea: green",
+    "source": "dot-chat",
+    "observed": "2026-12-22",
+    "operation": "upsert"
+  }]
+}
+```
+
+Use lowercase letters, digits and single hyphens in IDs, starting with a letter (48 characters maximum). Choose `preference`, `fact`, `plan`, `decision` or `open_task`. Write one line of at most 240 characters. Use “Topic: value” for facts and preferences, keeping the topic consistent. Source is `dot-chat` or `dot-note`. Dates use Pacific calendar days. Optional `expires` is the first day the record no longer applies.
+
+Match results to the input by zero-based index. `accepted` and `unchanged` need no retry. Keep `rejected` rows pending and check the reason. A `conflict` stays flagged until corrected or deleted at a higher revision, or until expiry. Status reports the last UTC sync with at least one non-rejected row and current conflict IDs and revisions. It never returns Octo's memory text.
+
 ## Confirmations
 
-The bridge marks `control_house`, `send_message` and `set_reminder` as write tools. ChatGPT may ask you to confirm
+The bridge marks `control_house`, `send_message`, `set_reminder` and `sync_context` as write tools. ChatGPT may ask you to confirm
 those calls depending on its settings. The bridge enforces the tool grants for each client, and Hass Guard enforces
-the policy for home actions. The bridge marks `house_status`, `calendar` and `ping` as read-only.
+the policy for home actions. The bridge marks `house_status`, `calendar`, `context_sync_status` and `ping` as read-only.
 See [why the tools are split this way](mcp#why-this-split).
 
 The first sign-in by a new account is refused (`403`) until its WorkOS user ID is on the bridge's allowlist; see
