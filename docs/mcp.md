@@ -13,7 +13,7 @@ Octo is useful to more than the people who message it. Other agents can use it t
 else that speaks remote MCP ([Model Context Protocol](https://modelcontextprotocol.io/)) with OAuth.
 
 They reach Octo through the **Octo MCP**: a small, OAuth-protected MCP server published on Tailscale Funnel at
-`https://<funnel-host>/mcp`. It offers eight curated tools, not OpenClaw's whole tool list, and anything that needs
+`https://<funnel-host>/mcp`. The private build offers nine curated tools. Anything that needs
 judgment goes to a deliberately limited OpenClaw agent, `external`.
 
 The server is [mcp-bridge](services/mcp-bridge), a generic service in
@@ -63,6 +63,7 @@ confirmed.
 | `set_reminder` | schedules a message | ChatGPT asks first | The bridge schedules a one-time reminder for the owner using `text`, offset-aware `time`, and optional `channel`. iMessage is the default and Discord goes to the owner's DM |
 | `sync_context` | changes data | ChatGPT may ask | Stores incremental updates as untrusted data, separately from Octo memory. See [daily context](mcp-chatgpt#daily-incremental-context). |
 | `context_sync_status` | read-only | none | Reports sync time and conflict IDs and revisions |
+| `get_context_updates` | read-only | none | Pages through approved Octo summaries and withdrawals. All source and category pairs start disabled. See [polling](mcp-chatgpt#polling-octo). |
 | `ping` | read-only | none | Reachability check |
 
 The server also sends MCP **instructions** when ChatGPT connects, saying what Octo is for and what it can't do (email,
@@ -139,7 +140,7 @@ OpenClaw command.
 ## What the server checks
 
 Starting with mcp-bridge 0.3.2, the bridge uses the verified token's `client_id` to select grants from `clientTools`
-in the bridge’s tool configuration. OctoDot has access to all eight tools above.
+in the bridge’s tool configuration. The private build grants OctoDot the nine tools above.
 Authenticated clients with an unlisted or missing client ID can list and call
 only `ping`. Calls to other tools are refused and logged with the client ID.
 Grants follow the OAuth client registration across devices. The WorkOS user

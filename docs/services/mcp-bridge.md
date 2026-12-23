@@ -37,16 +37,46 @@ Reads call OpenClaw tools directly under the deliberately limited `external` age
 | `ping` | read-only | built in | Reachability |
 | `sync_context` | writes data | `context` | Validates and saves incremental Dot updates in a separate local store |
 | `context_sync_status` | read-only | `context` | Last successful sync and outstanding conflict IDs and revisions |
+| `get_context_updates` | read-only | `context` | Approved changes after an opaque cursor, including expiry and revocation deletes |
 
 ### Private Dot extension
 
-The ChatGPT setup guide describes daily use. Only the registered Dot client has context grants. Neither handler asks an agent, invokes a Gateway tool or changes Octo memory. The bridge searches the main agent's MEMORY.md and Markdown memory notes locally for matching topics in facts and preferences. It compares normalized values, so paraphrases can be missed and older notes can raise false alarms. Content filters are heuristic. Send only non-sensitive, single-topic summaries.
+The ChatGPT setup guide describes daily use. Only the registered Dot client has context grants. No context handler asks an agent, invokes a Gateway tool or changes Octo memory. For incoming facts and preferences the bridge searches the main agent's MEMORY.md and Markdown memory notes locally for matching topics. It compares normalized values, so paraphrases can be missed and older notes can raise false alarms. Content filters are heuristic. Send only non-sensitive, single-topic summaries.
 
 SQLite transactions in the private `~/.openclaw/dot-context` directory preserve revision history for the latest update of each ID, including tombstones. A disputed correction keeps the prior accepted version alongside the conflict. Expired text disappears from queries immediately and is cleared on the next sync. Reuse stable IDs because the store permits 2,048 distinct IDs including tombstones. Main can use `dot-context-search tea` or a local job can import `searchContext(query)` from `dist/context-search.js`. Results are labelled untrusted data and never authorize actions.
 
 The generic bridge lives in openclaw-hub. Run `services/mcp-bridge/build.sh <new-staging-directory>` from Octo with Node 24 and a warm npm cache. The script exports a pinned bridge revision from a local clone (override with `HUB_REPO`), applies the private registration patch and runs the TypeScript build and complete bridge tests offline. When updating the pin, review the patch against upstream and rerun the suite.
 
 The private LaunchAgent build uses `dist`, `package.json` and `node_modules` from the staged `services/mcp-bridge` directory under `~/.openclaw/mcp-bridge-app`. The generic build alone cannot load these tool definitions. Keep the previous build, plist and tool file together for rollback. Treat installation, restart and grants as one approval-gated rollout. Check the bridge with step `mcp-dot-context` and the main-only search command with `main-dot-context-search`. Restore the prior files and grants on failure and verify recovery. Preserve the separate SQLite store.
+
+### Outbound consent and maintenance
+
+The hourly LaunchAgent template lives beside this README. After independent review and explicit rollout approval, use health check step `mcp-dot-updates` around installing the reviewed bridge, tool file and `com.octo.openclaw.dot-updates.plist` in the user's LaunchAgents. Initially install with **no real sources**. On failure unload that job, restore the previous bridge and tool file together and verify recovery. Preserve both databases.
+
+`dist/context-job.js` skips processing unless macOS reports at least five minutes of input inactivity. It creates the private directory `~/.openclaw/state/dot-updates/` (0700), `feed.sqlite` and an empty `policy.json` containing `{"allow":[]}` (0600). The reader creates nothing. Place a file named `paused` there to stop ingestion while keeping expiry and revocation active. Remove it to resume. The log `~/Library/Logs/openclaw-dot-updates.log` records counts, elapsed time, process CPU and model cost. Templates use no model or network.
+
+Only an operator with fresh owner approval for **one source at a time** may add its specific pairs. Review the producer and the exact subset of codes first. Each element of `allow` has a `pair` and a new random `approval` UUID for that grant. No wildcard exists. Available pairs are `memories.preference`, `memories.plan`, `memories.decision`, `open_tasks.open_task`, `travel.event`, `deliveries.event`, `appointments.event` and `home_devices.event`. The last only says “Home device changed.” Exclude security devices and all third-party data. This build accepts curated local snapshots only. No live producer is connected.
+
+Publish a complete `<pair>.json` per enabled pair using an owner-only temporary file and atomic rename, as for policy edits. A synthetic example for `open_tasks.open_task.json` follows.
+
+```json
+{
+  "pair": "open_tasks.open_task",
+  "approval": "8199ae88-99fc-497b-8123-399260f352be",
+  "records": [{
+    "owner": "jeff", "origin": "octo", "key": "3efa6487-5953-4480-ac4e-7a261cf3a181",
+    "code": "follow_up", "observed": "2026-12-22", "deadline": "2026-12-28"
+  }]
+}
+```
+
+The first two fields must match the grant. Keep a stable UUID per topic and use Pacific dates, with optional `deadline` and first inactive day `expires`. Limit each snapshot to 256 records and 128 KiB. Never reclassify Dot data as Octo data. The job rejects a whole invalid snapshot, preserving previous entries until expiry or withdrawal. Remove records from a valid snapshot to retire them. An observation date change alone is ignored.
+
+To revoke, remove the pair (all its pairs for a source) from a valid policy. Use `{"allow":[]}` to withdraw everything. After initialization a missing, unreadable, unsafe or malformed policy stops both reads and maintenance. Repair it and retry with the same cursor. Reads suppress revoked upserts immediately. The next idle job redacts old payloads and records retirements, even during pause. Verify withdrawals before reapproval and use new approval UUIDs and fresh snapshots.
+
+Only a continuation cursor that acknowledges an upsert can retrieve its delete. The cursor contains an opaque position and a random receipt per active record, authenticated with a per-feed key. Corrections share a receipt. Reactivation after withdrawal starts a new one. A fresh poll sees no historical deletes. Reads leave the database unchanged. Keep the cursor with its matching cache. Its length grows by about 21 characters per active receipt, up to 43,755 characters at 2,048 records. The job retains cursor history and revision markers indefinitely. A stale cursor fails explicitly. See polling for recovery.
+
+### Reminders and house control
 
 Bridge 0.3.3 persists pending reminders in the private paired-device directory
 and resumes them after restart. It delivers through the existing Gateway device
