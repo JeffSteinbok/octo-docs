@@ -64,6 +64,8 @@ confirmed.
 | `sync_context` | changes data | ChatGPT may ask | Stores incremental updates as untrusted data, separately from Octo memory. See [daily context](mcp-chatgpt#daily-incremental-context). |
 | `context_sync_status` | read-only | none | Reports sync time and conflict IDs and revisions |
 | `get_context_updates` | read-only | none | Pages through approved Octo summaries and withdrawals. All source and category pairs start disabled. See [polling](mcp-chatgpt#polling-octo). |
+| `vault_search` | read-only | none | Searches [Obsidian notes](mcp-chatgpt#reading-the-obsidian-vault) directly and returns paths, titles and snippets to the registered Dot client |
+| `vault_read` | read-only | none | Returns bounded, untrusted Markdown by exact vault-relative path to the same client |
 | `ping` | read-only | none | Reachability check |
 
 The server also sends MCP **instructions** when ChatGPT connects, saying what Octo is for and what it can't do (email,
@@ -96,16 +98,15 @@ Outside assistants act as `external`, not Octo's main agent, even though the Dot
   `main`, that could reach shell access, mail, messaging, files and memory. Behind `external`, the most it can reach is
   guarded house control and calendar reads.
 - **The front door is on the internet.** A stolen sign-in should not be a stolen Octo.
-- **Privacy.** Whatever Octo answers with goes into OpenAI's systems. A narrow agent keeps that narrow: no mail, no
-  finances, no memory of other conversations.
+- **Privacy.** Whatever Octo answers with goes into OpenAI's systems. The private bridge reads the Obsidian vault separately
+  from the agent. Any Markdown note can contain sensitive information, including financial details.
 - **Widening is deliberate.** Giving outside assistants something new (say, mail summaries) means adding a tool to
   `external` and an entry in the bridge’s tool configuration, a reviewable change, rather than handing over everything and trying to
   claw it back.
 
 `external` has `hass_state_get`, `hass_state_list`, `hass_service_call` (under Hass Guard, like [Hassonic](hassonic)), and read
 access to the owner's Personal, Family, TripIt and Work calendars. It has no web, messaging, mail, files or exec. The direct
-reads run under its tool policy too, so a read tool can only call what `external` may call. Messaging is done by the
-bridge, not the agent.
+Gateway reads run under its tool policy too. The bridge handles messaging, Dot context and vault access separately.
 
 ## Trust model
 
@@ -114,7 +115,7 @@ Three layers, each with one job:
 | Layer | Trusts | Decides |
 |---|---|---|
 | **WorkOS AuthKit + the bridge's token check** | the owner's WorkOS sign-in | *Who* gets in: one allowlisted user, with a token minted for this exact MCP URL |
-| **The bridge's tool definitions** | Its own config | *What* can be asked: six tools, validated parameters, named destinations |
+| **The bridge's tool definitions** | Its own config | Client grants, validated parameters and named destinations |
 | **OpenClaw: the `external` agent and Hass Guard** | Its own policy | *What actually happens*: which tools run, which house actions are allowed to run |
 
 The bridge is **trusted local software**, in the same class as a Control UI session on the Mac mini. It's paired with
@@ -140,7 +141,7 @@ OpenClaw command.
 ## What the server checks
 
 Starting with mcp-bridge 0.3.2, the bridge uses the verified token's `client_id` to select grants from `clientTools`
-in the bridge’s tool configuration. The private build grants OctoDot the nine tools above.
+in the bridge’s tool configuration. The private build grants OctoDot the eleven tools above.
 Authenticated clients with an unlisted or missing client ID can list and call
 only `ping`. Calls to other tools are refused and logged with the client ID.
 Grants follow the OAuth client registration across devices. The WorkOS user
@@ -163,7 +164,7 @@ service refuses to start: it never serves `/mcp` unauthenticated.
 
 ## Build your own
 
-The upstream bridge is generic. Octo adds a private extension for Dot context. If you run OpenClaw and want ChatGPT, Claude or another agent to use it,
+The upstream bridge is generic. Octo adds a private extension for Dot context and vault reads. If you run OpenClaw and want ChatGPT, Claude or another agent to use it,
 these parts are reusable as they are:
 
 | Part | What you get |

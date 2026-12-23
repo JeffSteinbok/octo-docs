@@ -25,7 +25,7 @@ The OAuth-protected MCP server behind the Octo MCP, which lets other agents, suc
 
 ## Tools
 
-Reads call OpenClaw tools directly under the deliberately limited `external` agent and come back condensed; house changes go to that agent and through Hass Guard; messages go straight out through the Gateway to named destinations.
+House and calendar reads use the limited `external` agent's tool policy. House changes go through Hass Guard. The bridge handles messaging through the Gateway and handles Dot context and vault reads locally.
 
 | Tool | Kind | Action | What happens |
 |---|---|---|---|
@@ -38,6 +38,8 @@ Reads call OpenClaw tools directly under the deliberately limited `external` age
 | `sync_context` | writes data | `context` | Validates and saves incremental Dot updates in a separate local store |
 | `context_sync_status` | read-only | `context` | Last successful sync and outstanding conflict IDs and revisions |
 | `get_context_updates` | read-only | `context` | Approved changes after an opaque cursor, including expiry and revocation deletes |
+| `vault_search` | read-only | `vault` | Search note paths and Markdown text for a literal phrase |
+| `vault_read` | read-only | `vault` | Read the beginning of one note by vault-relative path |
 
 ### Private Dot extension
 
@@ -48,6 +50,21 @@ SQLite transactions in the private `~/.openclaw/dot-context` directory preserve 
 The generic bridge lives in openclaw-hub. Run `services/mcp-bridge/build.sh <new-staging-directory>` from Octo with Node 24 and a warm npm cache. The script exports a pinned bridge revision from a local clone (override with `HUB_REPO`), applies the private registration patch and runs the TypeScript build and complete bridge tests offline. When updating the pin, review the patch against upstream and rerun the suite.
 
 The private LaunchAgent build uses `dist`, `package.json` and `node_modules` from the staged `services/mcp-bridge` directory under `~/.openclaw/mcp-bridge-app`. The generic build alone cannot load these tool definitions. Keep the previous build, plist and tool file together for rollback. Treat installation, restart and grants as one approval-gated rollout. Check the bridge with step `mcp-dot-context` and the main-only search command with `main-dot-context-search`. Restore the prior files and grants on failure and verify recovery. Preserve the separate SQLite store.
+
+### Obsidian vault reads
+
+Only the verified Dot registration can receive these two grants. The private config validator enforces that restriction on startup and grant reload. If the registration changes, review the pinned client ID in `context.patch` together with `clientTools`. The Dot instructions cover trust and privacy.
+
+The bridge uses `/usr/bin/python3` in isolated mode to open paths relative to directory descriptors under the configured vault folder. It opens each component with symlink following disabled. All categories of UTF-8 `.md` notes are eligible. The reader skips the `.obsidian` app directory, AppleDouble sidecars, links and non-notes such as settings or plugin data that can hold tokens. Notes themselves can contain secrets. No index, Gateway call or agent participates.
+
+Search accepts a literal phrase of up to 160 characters and returns at most 20 matches with filename titles and 240-character snippets. Reads accept an exact relative path of up to 1,024 UTF-8 bytes and return up to 32 KiB of text. Both mark partial results with `truncated`. Scans can be incomplete if files are unavailable or the 12-second scan budget expires. The bridge allows two concurrent vault calls and stops a helper after 15 seconds. Audits omit arguments and results.
+
+**Rollout after approval**
+
+1. Run `services/mcp-bridge/build.sh <new-staging-directory>` from the frozen revision with Node 24. Require all tests to pass. Check the staged `dist/vault.py` is present. Confirm the existing private LaunchAgent and nine prior grants match the base. Resolve any drift before proceeding.
+2. Hold the live-change lock through verification or recovery. Run `python3 scripts/healthcheck.py baseline --step mcp-dot-vault` before touching the installation or the LaunchAgent's `MCP_BRIDGE_TOOLS` path. Record the baseline path. Save private copies of the current app, tool file and plist.
+3. Install staged `dist`, `package.json` and `node_modules` under `~/.openclaw/mcp-bridge-app` and the reviewed tool file together. Restart only `com.octo.openclaw.mcp-bridge`. Require GO from `python3 scripts/healthcheck.py verify --step mcp-dot-vault` and complete the manual checks. Refresh the connector.
+4. On failure restore the previous app and tool file together, check the original plist and restart the bridge. Verify the prior tool list and run `python3 scripts/healthcheck.py verify --step mcp-dot-vault --against "$baseline"` against the saved baseline. Require GO. Leave Gateway pairing, context stores and the vault untouched.
 
 ### Outbound consent and maintenance
 
