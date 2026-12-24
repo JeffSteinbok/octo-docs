@@ -33,7 +33,7 @@ In the Permissions column, *allowed* and *denied* are set explicitly for that ag
 | `mail-reader` | Writes summaries for qualifying incoming mail | Named tools only. Denied: browser. | Keeps this agent separate from the rest of the system. |
 | `partner` | The owner's partner's personal assistant | Named tools only. Allowed: shell (`exec`), file reads, file writes. Can hand work to `finance`. | Keeps this agent separate from the rest of the system. |
 | `partner-mail` | Summarizes incoming mail for the partner agent's mailbox | Named tools only. Denied: browser. | Keeps this agent separate from the rest of the system. |
-| `couple` | Shared planning for the two-person group | Named tools only. Allowed: file reads, file writes. | Keeps this agent separate from the rest of the system. |
+| `couple` | Shared planning for the two-person group | Named tools only. Allowed: shell (`exec`), file reads, file writes. | Keeps this agent separate from the rest of the system. |
 | `relay` | Read-only engineering handoffs from [Octo-Orca](harness/robots#guarded-handoff) | Named tools only. Allowed: file reads. | Keeps this agent separate from the rest of the system. |
 
 ## How household assistants work together
@@ -70,10 +70,12 @@ authenticated direct chat. Jobs run as that agent with only the tools
 needed for the reminder and can send attributed iMessages to configured
 household recipients. It can delegate finance questions with the owner’s permission.
 It can inspect images or PDFs in its workspace and manage its session goals.
-The main and partner agents use the reviewed `reminders` and `notes`
+The main, partner and couple agents use the reviewed `reminders` and `notes`
 safebin wrappers to read Apple Reminders and Apple Notes and change one
 item per call. The partner agent's only other shell command checks public
-waitlist status. Administrative approval stays with the owner.
+waitlist status. Couple has no other shell commands. Like the personal
+agents, couple can read, write and append across the Obsidian vault.
+Permanent deletion stays disabled. Administrative approval stays with the owner.
 
 ### Shell Access
 

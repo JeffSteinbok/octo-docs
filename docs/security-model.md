@@ -74,14 +74,15 @@ Existing agents declare their own exec mode and filesystem setting. Their tool a
 | Agents | Configured exec mode |
 |---|---|
 | main | `allowlist` |
+| couple | `allowlist` (only literal `reminders` and `notes` wrapper calls) |
 | partner | `allowlist` (`waitlistme`, `reminders` and `notes` safe-bins) |
 | root, coding | `full` |
-| external, family, finance, group, hass-hooks, hassonic, mail, mail-reader, partner-mail, couple, relay | `deny` |
+| external, family, finance, group, hass-hooks, hassonic, mail, mail-reader, partner-mail, relay | `deny` |
 
 The `root` and `coding` agents have no direct Discord routes. A Discord account allowlist identifies the account without proving which device sent the message. With full shell access, an account takeover could otherwise give an attacker shell access. Jeff uses the paired OpenClaw iOS app or the authenticated local CLI to reach `root`.
 
 The staged Apple Reminders policy
-gives main and partner workspace skills that use a restricted wrapper. Both
+gives main, partner and couple workspace skills that use a restricted wrapper. All three
 can read all lists visible to the Mac, including shared lists, and add, edit,
 complete, reopen or delete individual reminders. Deletion requires one full reminder
 ID per call. Repeated calls can remove multiple items. The wrapper cannot
@@ -89,9 +90,9 @@ create, rename or delete lists. The unrestricted bundled skill stays disabled.
 Existing full-shell agents retain their shell access.
 
 The staged Apple Notes policy gives the
-same two workspaces access to the Mac's unprotected notes, including shared
-notes. Both agents can change one note per call. Repeated calls can affect
-multiple notes. Neither agent receives direct interpreter access.
+same three workspaces access to the Mac's unprotected notes, including shared
+notes. Each agent can change one note per call. Repeated calls can affect
+multiple notes. None receives direct interpreter access.
 
 Main uses automation and session tools for status and limits shell calls to
 documented allowlisted commands. Finance uses its Monarch and workspace tools
@@ -134,7 +135,7 @@ household recipient. Gateway owner privileges stay with the owner.
 
 ## File access
 
-The proposed vault policy gives main and partner access to the entire configured Obsidian vault. Both can search and read notes, inspect recent notes, tags, backlinks and related notes, and create, replace or append files. Replacing a file can erase its contents. The plugin takes vault-relative paths and does not enforce a Markdown extension. Permanent deletion stays off. The grant applies across sessions subject to each agent’s normal tool policy, without a folder grant or direct iMessage. Native workspace restrictions remain in place. The partner grant does not extend to partner-mail or couple.
+The proposed vault policy gives main, partner and couple access to the entire configured Obsidian vault. All three can search and read notes, inspect recent notes, tags, backlinks and related notes, and create, replace or append files. Replacing a file can erase its contents. The plugin takes vault-relative paths and does not enforce a Markdown extension. Permanent deletion stays off. The grant applies across sessions subject to each agent’s normal tool policy, without a folder grant or direct iMessage. Native workspace restrictions remain in place. Partner-mail remains excluded. Couple’s group privacy instructions do not technically restrict visibility to shared items in the vault or either Apple app.
 
 The workspace policy uses `tools.fs.workspaceOnly: true`. It is active for `main`, `mail`, `family`, `group`, `hassonic`, `external`, `mail-reader`, `finance`, `hass-hooks`, `partner`, `partner-mail` and `couple`. Main keeps the interim guard installed alongside the native policy. Its file tools can edit, copy and move ordinary workspace files. The guard protects the `scripts/` directory and refuses `apply_patch`. Reporting outputs, OneDrive downloads and vault mutations also pass through the path guard. The guard records outside requests. A pass at that hook still requires native authorization. Main uses the `automations` tool for visible job settings and its workspace instructions for Orca Send. Root handles package state and log diagnostics under the existing approval rules.
 
