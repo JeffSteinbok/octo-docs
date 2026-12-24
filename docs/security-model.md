@@ -74,11 +74,19 @@ Existing agents declare their own exec mode and filesystem setting. Their tool a
 | Agents | Configured exec mode |
 |---|---|
 | main | `allowlist` |
-| partner | `allowlist` (`waitlistme` safe-bin) |
+| partner | `allowlist` (`waitlistme` and `reminders` safe-bins) |
 | root, coding | `full` |
 | external, family, finance, group, hass-hooks, hassonic, mail, mail-reader, partner-mail, couple, relay | `deny` |
 
 The `root` and `coding` agents have no direct Discord routes. A Discord account allowlist identifies the account without proving which device sent the message. With full shell access, an account takeover could otherwise give an attacker shell access. Jeff uses the paired OpenClaw iOS app or the authenticated local CLI to reach `root`.
+
+The staged Apple Reminders policy
+gives main and partner workspace skills that use a restricted wrapper. Both
+can read all lists visible to the Mac, including shared lists, and add, edit,
+complete or delete individual reminders. Deletion requires one full reminder
+ID per call. Repeated calls can remove multiple items. The wrapper cannot
+create, rename or delete lists. The unrestricted bundled skill stays disabled.
+Existing full-shell agents retain their shell access.
 
 Main uses automation and session tools for status and limits shell calls to
 documented allowlisted commands. Finance uses its Monarch and workspace tools
