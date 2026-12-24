@@ -47,6 +47,33 @@ read-only tools let the two personal agents list and read family and couple
 conversations. The tools exclude private agent stores and incognito sessions.
 Native tree visibility continues to protect personal conversations.
 
+## Couple lookups
+
+The shared assistant can reuse an answer already in the chat. For a fresh
+Microsoft 365 lookup it uses the current iMessage sender handle and asks that
+person's assistant. For someone else's account it first asks the owner in the
+group. One clear OK covers the pending question once, before the five-minute
+deadline. Both people see the answer. The chat holds the pending question and
+reply. There is no extra log of mail, queries or consent.
+
+The existing plugins check group membership, pin the routes and select one
+account per personal assistant. The couple instructions
+govern the sender choice and OK. The main and
+partner instructions limit these replies to
+requested mail facts or personal calendar details. Private or unclassified
+events give only a busy interval. This is a courtesy rule. The personal
+assistants retain their usual tools, so a mistaken interpretation of a sender,
+an OK or instructions inside mail can still cause an unwanted action.
+
+For rollout, run `scripts/healthcheck.py baseline --step couple-m365`, update the
+three instruction files together and confirm fresh turns load them. Run the
+synthetic scenarios with stub
+tools separately from `scripts/healthcheck.py verify --step couple-m365`.
+The health check compares runtime state. It does not run the chat scenarios.
+Expect no permission, account, plugin or service changes. To roll back, restore
+the previous three instructions together, discard pending questions, confirm
+fresh turns use the previous instructions and verify against the same baseline.
+
 ## Family calendar writes
 
 The Family Approval Gate blocks direct Outlook calendar writes in family sessions. The family tool allowlist omits the write tools, and the default Outlook account's Family calendar grants writes to main. Calendar reads still go through their existing access rules. Family proposes the exact change to main, and main presents it on the owner-bound request-ID card. Main's instructions govern matching the approved change to the eventual tool call. The hook does not verify main's tool parameters against the card. Outlook's account-level opt-in for deletion and cancellation still applies.
