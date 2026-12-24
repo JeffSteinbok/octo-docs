@@ -121,6 +121,14 @@ same three workspaces access to the Mac's unprotected notes, including shared
 notes. Each agent can change one note per call. Repeated calls can affect
 multiple notes. None receives direct interpreter access.
 
+The optional [Dot Apple tools](mcp-chatgpt#apple-notes-and-reminders)
+use the Gateway's existing macOS permissions. Only the pinned bridge device
+can call the plugin. The bridge requires the owner's WorkOS sign-in and
+individual grants for the existing ChatGPT registration. All chats on that
+registration can exercise those grants. Shared content can leave the Mac.
+Neither Apple interface exposed to the Dot offers deletion. Replacing a
+note can still overwrite its text and formatting.
+
 Main uses automation and session tools for status and limits shell calls to
 documented allowlisted commands. Finance uses its Monarch and workspace tools
 directly. Code Mode can report a failure under `exec` even when the failing call

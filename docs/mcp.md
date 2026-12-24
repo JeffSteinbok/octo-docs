@@ -13,7 +13,7 @@ Octo is useful to more than the people who message it. Other agents can use it t
 else that speaks remote MCP ([Model Context Protocol](https://modelcontextprotocol.io/)) with OAuth.
 
 They reach Octo through the **Octo MCP**: a small, OAuth-protected MCP server published on Tailscale Funnel at
-`https://<funnel-host>/mcp`. The private build offers nine curated tools. Anything that needs
+`https://<funnel-host>/mcp`. The private build includes a base set of eleven tools and optional grants. Anything that needs
 judgment goes to a deliberately limited OpenClaw agent, `external`.
 
 The server is [mcp-bridge](services/mcp-bridge), a generic service in
@@ -66,7 +66,9 @@ The bridge marks tools according to what they can do. ChatGPT may ask for confir
 | `vault_read` | read-only | none | Returns bounded, untrusted Markdown by exact vault-relative path to the same client |
 | `ping` | read-only | none | Reachability check |
 
-Five [optional tools](mcp-chatgpt#optional-tools) start disabled even for the registered Dot. `find_free_time`, `list_reminders` and `package_status` are reads. `cancel_reminder` and `reschedule_reminder` change one owned pending job each. Each requires a separate grant.
+Five [optional tools](mcp-chatgpt#optional-tools) start disabled in source config. `find_free_time`, `list_reminders` and `package_status` are reads. `cancel_reminder` and `reschedule_reminder` change one owned pending job each. Each requires a separate grant.
+
+Ten [Apple tools](mcp-chatgpt#apple-notes-and-reminders) also start disabled. The owner can grant individual reads and writes to the same verified registration. These use a dedicated Gateway method restricted to the bridge device. They cover unlocked iCloud notes and individual Apple reminders, including shared lists. They cannot delete records. Text returned to ChatGPT leaves the Mac and must be treated as untrusted.
 
 The server also sends MCP **instructions** when ChatGPT connects, saying what Octo is for and what it can't do (email,
 the web, anyone outside the destination list). Tool descriptions and these instructions are all the Dot knows about
@@ -105,7 +107,7 @@ Outside assistants act as `external`, not Octo's main agent, even though the Dot
 
 `external` has `hass_state_get`, `hass_state_list`, `hass_service_call` (under Hass Guard, like [Hassonic](hassonic)), and read
 access to the owner's Personal, Family, TripIt and Work calendars. It has no web, messaging, mail, files or exec. The direct
-Gateway reads run under its tool policy too. The bridge handles messaging, Dot context and vault access separately.
+Gateway reads run under its tool policy too. The bridge handles messaging, Dot context, vault access and optional Apple operations separately. No agent gains new Apple permissions.
 
 ## Trust model
 
@@ -163,7 +165,7 @@ service refuses to start: it never serves `/mcp` unauthenticated.
 
 ## Build your own
 
-The upstream bridge is generic. Octo adds a private extension for Dot context and vault reads. If you run OpenClaw and want ChatGPT, Claude or another agent to use it,
+The upstream bridge is generic. Octo adds private extensions for Dot context, vault reads, package summaries and Apple access. If you run OpenClaw and want ChatGPT, Claude or another agent to use it,
 these parts are reusable as they are:
 
 | Part | What you get |
