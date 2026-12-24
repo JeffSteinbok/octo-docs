@@ -41,6 +41,26 @@ House and calendar reads use the limited `external` agent's tool policy. House c
 | `vault_search` | read-only | `vault` | Search note paths and Markdown text for a literal phrase |
 | `vault_read` | read-only | `vault` | Read the beginning of one note by vault-relative path |
 
+### Staged Dot tools
+
+Five definitions are **disabled for every client**. Only the existing verified ChatGPT registration can receive these grants, and only while the owner allowlist contains one subject. All chats sharing that registration would have access. Startup and SIGHUP validate the registration and the four calendar sources. Rejected reloads keep the previous grants. Handler audits record client, origin, tool, outcome and a correlation ID. Keep payloads and errors out of logs.
+
+- `find_free_time` reads all four fixed calendars through `external` using the hub plugins’ availability mode. It requires a complete, fresh response for each date range. The ICS host timezone must be Pacific. An unsupported recurrence, missing plugin support or incomplete feed prevents suggestions. The normal `calendar` listing is unchanged.
+- New `set_reminder` jobs carry a digest of the verified account and registration. `list_reminders` reads only their pending jobs. `cancel_reminder` retires one job and `reschedule_reminder` moves its time while preserving the ID, text and route. Both refuse claimed or uncertain jobs. Legacy records still deliver but remain hidden. No list integration or hard delete.
+- `package_status` opens the owner queue read-only. It queries active parcels in the primary mailbox store directly because the writer initializes tables. No shared fallback, notification job, carrier lookup or context feed participates. The mailbox can contain shipments addressed to others.
+
+See ChatGPT examples for input and output limits.
+
+#### Rollout after separate approval
+
+Use the healthcheck process for each step. Hold the live-change lock through GO or recovery. Save the baseline path and private rollback copies of the installed plugins, app, tool file and plist. Run `python3 scripts/healthcheck.py baseline --step <step>` before each change and `verify --step <step>` afterward. Use `wait-ready --step <step>` after a restart.
+
+1. `mcp-744-calendars` covers the reviewed ICS and work plugins. Verify the installed artifacts against the approved hub revision, let hot reload settle and check busy coverage under the unchanged policy. Keep availability off until all four sources work.
+2. `mcp-744-bridge` installs the staged app and definitions with all five grants absent. Restart only `com.octo.openclaw.mcp-bridge`. Confirm the eleven prior grants and denied calls.
+3. `mcp-744-grants` covers only explicitly approved additions. Atomically replace the tool file, send SIGHUP, confirm the reload and refresh ChatGPT. Verify the approved subset and manual checks. This grants no additional context sources.
+
+On failure restore the previous grants and confirm reload. For installation failures restore the previous app, definitions and plist together, restart the bridge and restore affected plugins. Preserve the current reminder queue, delivery claims and private stores. Verify against the saved baseline and confirm the original grants before unlocking.
+
 ### Private Dot extension
 
 The ChatGPT setup guide describes daily use. Only the registered Dot client has context grants. No context handler asks an agent, invokes a Gateway tool or changes Octo memory. For incoming facts and preferences the bridge searches the main agent's MEMORY.md and Markdown memory notes locally for matching topics. It compares normalized values, so paraphrases can be missed and older notes can raise false alarms. Content filters are heuristic. Send only non-sensitive, single-topic summaries.

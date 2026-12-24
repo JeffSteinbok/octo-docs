@@ -50,23 +50,23 @@ sequenceDiagram
 
 ## Tools
 
-The tools are split by **what they can do**, because ChatGPT asks you to confirm before it uses any tool that isn't
-marked read-only. Reads should flow without prompts; anything that changes the house or reaches a person should be
-confirmed.
+The bridge marks tools according to what they can do. ChatGPT may ask for confirmation depending on client settings.
 
 | Tool | Kind | Confirmation | How it works |
 |---|---|---|---|
 | `house_status` | read-only | none | Calls Home Assistant state tools **directly**, under the `external` agent's policy, and condenses the result: lights on, garage and covers, thermostat, active TVs and speakers |
 | `calendar` | read-only | none | Calls the calendar tools directly for a validated range (`today`, `tomorrow`, `this_week`, `next_7_days`, or start/end dates) and merges them into one sorted list in Pacific time |
-| `control_house` | changes things | ChatGPT asks first | Your request goes to the `external` agent as quoted data; every Home Assistant action passes through [Hass Guard](plugins/hass-guard), which blocks anything off its allowlist or not rated routine |
-| `send_message` | sends things | ChatGPT asks first | The bridge sends directly through the Gateway to a **named destination** (iMessage or Discord); no AI picks the recipient |
-| `set_reminder` | schedules a message | ChatGPT asks first | The bridge schedules a one-time reminder for the owner using `text`, offset-aware `time`, and optional `channel`. iMessage is the default and Discord goes to the owner's DM |
+| `control_house` | changes things | ChatGPT may ask | Your request goes to the `external` agent as quoted data; every Home Assistant action passes through [Hass Guard](plugins/hass-guard), which blocks anything off its allowlist or not rated routine |
+| `send_message` | sends things | ChatGPT may ask | The bridge sends directly through the Gateway to a **named destination** (iMessage or Discord); no AI picks the recipient |
+| `set_reminder` | schedules a message | ChatGPT may ask | The bridge schedules a one-time reminder for the owner using `text`, offset-aware `time`, and optional `channel`. iMessage is the default and Discord goes to the owner's DM |
 | `sync_context` | changes data | ChatGPT may ask | Stores incremental updates as untrusted data, separately from Octo memory. See [daily context](mcp-chatgpt#daily-incremental-context). |
 | `context_sync_status` | read-only | none | Reports sync time and conflict IDs and revisions |
 | `get_context_updates` | read-only | none | Pages through approved Octo summaries and withdrawals. All source and category pairs start disabled. See [polling](mcp-chatgpt#polling-octo). |
 | `vault_search` | read-only | none | Searches [Obsidian notes](mcp-chatgpt#reading-the-obsidian-vault) directly and returns paths, titles and snippets to the registered Dot client |
 | `vault_read` | read-only | none | Returns bounded, untrusted Markdown by exact vault-relative path to the same client |
 | `ping` | read-only | none | Reachability check |
+
+Five [optional tools](mcp-chatgpt#optional-tools) start disabled even for the registered Dot. `find_free_time`, `list_reminders` and `package_status` are reads. `cancel_reminder` and `reschedule_reminder` change one owned pending job each. Each requires a separate grant.
 
 The server also sends MCP **instructions** when ChatGPT connects, saying what Octo is for and what it can't do (email,
 the web, anyone outside the destination list). Tool descriptions and these instructions are all the Dot knows about
@@ -86,8 +86,7 @@ Octo.
   `send_message` only accepts destination names (configured household recipients and a Discord channel); the handles and
   channel IDs live in a private file on the Mac mini (mode 600, never in a repo), and the bridge calls the Gateway's `send`
   itself. One tool covers both iMessage and Discord, so adding a destination doesn't add a tool.
-- **One honest annotation per tool.** `control_house`, `send_message`, `set_reminder` and `sync_context` are marked as changing things even though
-  that costs a confirmation every time. Marking them read-only would remove the prompt and your check on them.
+- **One honest annotation per tool.** `control_house`, `send_message`, `set_reminder` and `sync_context` are marked as writes so clients can request confirmation.
 
 ## A separate agent, on purpose
 
