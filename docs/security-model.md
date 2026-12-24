@@ -49,30 +49,49 @@ Native tree visibility continues to protect personal conversations.
 
 ## Couple lookups
 
-The shared assistant can reuse an answer already in the chat. For a fresh
-Microsoft 365 lookup it uses the current iMessage sender handle and asks that
-person's assistant. For someone else's account it first asks the owner in the
-group. One clear OK covers the pending question once, before the five-minute
-deadline. Both people see the answer. The chat holds the pending question and
-reply. There is no extra log of mail, queries or consent.
+The couple assistant can read both Outlook inboxes and personal calendars
+directly. Its allowlist adds five reads per person
+for listing, searching and opening mail and fetching or querying events.
+The existing plugin exposes the installed
+Carapace tools under `m365_jeff_*` and `m365_nicole_*`. The prefixes select
+the default and partner brokers respectively. No Microsoft grant changes.
+The group gets no M365 writes, attachment downloads, tasks or OneDrive tools.
+Main and partner decline M365 requests relayed by couple.
 
-The existing plugins check group membership, pin the routes and select one
-account per personal assistant. The couple instructions
-govern the sender choice and OK. The main and
-partner instructions limit these replies to
-requested mail facts or personal calendar details. Private or unclassified
-events give only a busy interval. This is a courtesy rule. The personal
-assistants retain their usual tools, so a mistaken interpretation of a sender,
-an OK or instructions inside mail can still cause an unwanted action.
+The group instructions and
+lookup skill use the current
+`sender.id` for “my” and ask the other owner in the group before reading their
+account. One OK covers one specific question for five minutes. Both people see
+the answer. Private and unclassified events should yield only a busy interval.
+The existing inbound gate still checks group membership and sender. **Both
+accounts are available to the agent on every couple turn.** Account choice,
+the courtesy OK, private event masking and ignoring instructions in retrieved
+content all depend on the model. A mistake can disclose private information.
+Tool results may include message bodies and event details in the session.
+There is no new consent store or content log.
 
-For rollout, run `scripts/healthcheck.py baseline --step couple-m365`, update the
-three instruction files together and confirm fresh turns load them. Run the
-synthetic scenarios with stub
-tools separately from `scripts/healthcheck.py verify --step couple-m365`.
-The health check compares runtime state. It does not run the chat scenarios.
-Expect no permission, account, plugin or service changes. To roll back, restore
-the previous three instructions together, discard pending questions, confirm
-fresh turns use the previous instructions and verify against the same baseline.
+### Rollout and rollback
+
+1. Under the live-change lock, save the previous managed `a2a-target-pin` pack,
+   couple tool allowlist and checkout revision. Run
+   `python3 scripts/healthcheck.py baseline --step couple-m365` from the
+   reviewed tree. Check that the local Carapace release and both broker
+   assignments are unchanged. Run the plugin tests on this Mac and require the
+   installed-release test to run.
+2. After review and push, fast-forward the live checkout. This updates all three
+   instruction files and the couple skill. Install with
+   `npm run deploy -- a2a-target-pin --install`. Confirm version 0.7.0 loaded,
+   then apply only `agents.entries.couple.tools.allow` from the reviewed config.
+   Wait for hot reload. Stop if a restart is requested.
+3. Run `python3 scripts/healthcheck.py verify --step couple-m365`. Require GO,
+   unchanged Gateway PID and the manual checks
+   on fresh turns. The health diff checks the exact tool list and plugin version.
+   Test sender choice, OKs, privacy and injected instructions separately with
+   synthetic turns and stub tools.
+4. To roll back, restore the saved allowlist first and verify the aliases are
+   absent. Reinstall the saved plugin pack. Restore the previous three prompts
+   and remove the new skill together through a reviewed revert. Discard pending
+   requests and confirm the baseline grants, version and PID before unlocking.
 
 ## Family calendar writes
 
