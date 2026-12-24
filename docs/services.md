@@ -29,7 +29,7 @@ Watches Octo’s Fastmail mailbox in real time and runs each new message through
 - Real-time: listens on FastMail's JMAP event stream (server-sent events, hence "SSE") instead of polling
 - Watches one account: Octo's own mailbox. The owner's personal Fastmail address only forwards to Outlook, so `m365-webhook` handles the owner's mail; watching it here too logged every forwarded email twice
 - Rules hot-reload when the config file changes; adding or removing an account needs a restart
-- Package tracking: finds UPS, FedEx, USPS and Amazon tracking numbers in shipping emails from known senders, adds them to package tracking, and removes them when the delivery email arrives
+- Package tracking requires a known sender and a passing DMARC result. It stores observations in the primary owner's private partition.
 - Skips spam and no-reply senders
 - Notifications go out through `openclaw message send`
 - Loads extra actions from `action_plugins`: today `libs/ts/mail_actions` for `process_self_email`

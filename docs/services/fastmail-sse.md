@@ -16,7 +16,7 @@ Watches Octo’s Fastmail mailbox in real time and runs each new message through
 - Real-time: listens on FastMail's JMAP event stream (server-sent events, hence "SSE") instead of polling
 - Watches one account: Octo's own mailbox. The owner's personal Fastmail address only forwards to Outlook, so `m365-webhook` handles the owner's mail; watching it here too logged every forwarded email twice
 - Rules hot-reload when the config file changes; adding or removing an account needs a restart
-- Package tracking: finds UPS, FedEx, USPS and Amazon tracking numbers in shipping emails from known senders, adds them to package tracking, and removes them when the delivery email arrives
+- Package tracking requires a known sender and a passing DMARC result. It stores observations in the primary owner's private partition.
 - Skips spam and no-reply senders
 - Notifications go out through `openclaw message send`
 - Loads extra actions from `action_plugins`: today `libs/ts/mail_actions` for `process_self_email`
@@ -29,7 +29,7 @@ Octo's rules, from `~/.openclaw/services/fastmail-sse-config.json`:
 |---|---|---|
 | `octo-calendar-responses` | `notify_email` | Tells the owner when someone accepts, declines or tentatively accepts a meeting |
 | `self-email-command` | `notify_email`, `process_self_email` | Treats mail the owner sends to Octo as a request for an agent |
-| `octo-tracking` | `detect_tracking` | Picks up tracking numbers from any non-GitHub mail, then lets later rules match (`continue`) |
+| `octo-tracking` | `batch_shipment` | Process shipment changes before inbox routing. Dedicated security notifications stay independent. |
 | `octo-security-sender`, `octo-security-subject` | `notify_email` | Notifies once for a dedicated security sender or a subject matching common security alerts. These rules run after applicable tracking and bypass the model. |
 | `octo-notify-all` | `route_octo_inbox` | Notifies on human replies and forwards before evaluating the `octo-inbox` gate for other non-GitHub mail. |
 
@@ -39,7 +39,7 @@ Octo's rules, from `~/.openclaw/services/fastmail-sse-config.json`:
 
 - **Human replies and forwards**: `Re:` or `Fwd:` at the start of the subject (including after a bracketed tag), or an `In-Reply-To` or `References` header, bypasses the model for senders without a no-reply or notifications address. Messages with `List-Unsubscribe`, `List-Id` or `Precedence: bulk/list/junk` go through the gate. The action checks these headers with Fastmail JMAP and sends the notification if the lookup fails.
 - **Mode `log`**: the notification goes out whatever the verdict, but it now waits for the verdict first. A call usually takes about half a second. `decisions.timeout_ms` is 5000, so a slow model gives up after 5 s, a Gateway that doesn't answer after 10 s (the CLI's `--timeout`), and a hung CLI is killed after 20 s. Emails are handled one at a time, so the emails queued behind it wait as well. If texts from this mailbox start arriving late, check the gate lines in the service log. Switching to `enforce` makes a `block` skip the text, and `on_unavailable: "pass"` keeps today's behaviour when the model can't answer.
-- **Tracking is separate**: `detect_tracking` runs from its own ungated `octo-tracking` rule, so a blocked notification never drops a tracking number. Its "📦 Package registered" message now comes before the email's notification, not after.
+- **Tracking is separate**. Every carrier follows the same inbox routing even when tracking records a parcel. Only standalone tracking placeholders skip the inbox notification. Signature notices go out immediately. Routine changes share a 5 pm Pacific text.
 - **Gate changes need a restart**: hot reload swaps `mail_rules` but not `decisions` or `decision_gates`, and a rule that names a gate the running service doesn't know skips its actions. Add or change a gate and restart first, then point a rule at it (hot reload picks that up). The initial rollout followed that order: health-check step `octo-inbox-gate-config`, then `octo-inbox-gate-log`, run straight after it. Otherwise the daily config backup could commit the stage-1 config, which has no gate on the rule.
 
 On 2026-12-01, three labeled synthetic messages were imported into the monitored inbox. Each matched `octo-tracking` and `octo-notify-all`, ran tracking before the gate verdict, and ran `notify_email` in log mode.

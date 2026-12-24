@@ -8,7 +8,7 @@ nav_order: 7
 
 Plugins add tools and other capabilities to OpenClaw agents, such as reading mail, controlling the house or tracking a package. This page lists the plugins Octo runs and links to each one's documentation. For instruction files that tell agents how to use these tools, see [Skills](skills).
 
-Octo publishes **34 plugins**.
+Octo publishes **33 plugins**.
 
 
 ## 🌐 Built-in
@@ -40,7 +40,6 @@ Plugins the owner maintains in public repos ([JeffSteinbok](https://github.com/J
 | 📓 | [Obsidian Vault](https://github.com/JeffSteinbok/carapace-obsidian) | Read-only search and reading of an Obsidian vault | [GitHub ↗](https://github.com/JeffSteinbok/carapace-obsidian) |
 | 🛰️ | [Octo Satellite](https://github.com/JeffSteinbok/openclaw-hub/tree/main/plugins/octo-satellite) | Amazon order and Monarch Money finance tools, served through the Octo Satellite service so the Gateway never holds those passwords. | [GitHub ↗](https://github.com/JeffSteinbok/openclaw-hub/tree/main/plugins/octo-satellite) |
 | 📅 | [Outlook Work Calendar](https://github.com/JeffSteinbok/openclaw-hub/tree/main/plugins/outlook-work-calendar) | Fetch upcoming events from a published Outlook work calendar | [GitHub ↗](https://github.com/JeffSteinbok/openclaw-hub/tree/main/plugins/outlook-work-calendar) |
-| 📦 | [Package Tracking](https://github.com/JeffSteinbok/carapace-package-tracking) | Track packages from UPS, FedEx, USPS, and Amazon | [GitHub ↗](https://github.com/JeffSteinbok/carapace-package-tracking) |
 | 📝 | [Reporting](https://github.com/JeffSteinbok/openclaw-hub/tree/main/plugins/reporting) | Turn Markdown into HTML and PDF reports, from a single file or several sections | [GitHub ↗](https://github.com/JeffSteinbok/openclaw-hub/tree/main/plugins/reporting) |
 | 📸 | [Screenshot Capture](https://github.com/JeffSteinbok/openclaw-hub/tree/main/plugins/screenshot-capture) | Capture screenshots from paired devices and save them to the Gateway's media store | [GitHub ↗](https://github.com/JeffSteinbok/openclaw-hub/tree/main/plugins/screenshot-capture) |
 | 🎵 | [Spotify](https://github.com/JeffSteinbok/openclaw-hub/tree/main/plugins/spotify) | Control Spotify playback, search music, and manage playlists | [GitHub ↗](https://github.com/JeffSteinbok/openclaw-hub/tree/main/plugins/spotify) |
