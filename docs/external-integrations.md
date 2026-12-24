@@ -141,6 +141,15 @@ of the Gateway's command search path.
 
 ## Home Assistant camera alerts
 
+Octo’s expected visitor labels
+can add booking context to an existing owner iMessage. The gate needs a
+matching family calendar event and camera evidence from the living or family
+room. A literal phrase match confirms the visit locally. The note states the
+booking time only. It can appear on visible plain text after iMessage
+sanitization. Empty, reformatted and safety-related alerts stay unchanged.
+The labels do not change alert decisions, timing, Home Assistant
+automations or UniFi notifications.
+
 Octo’s cameras use
 the same condition in the LLM Vision blueprint’s `additional_actions` input.
 Home Assistant trims the summary and skips `rest_command.openclaw_llmvision_event`
