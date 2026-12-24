@@ -69,9 +69,11 @@ The partner agent can create and manage household reminders from its
 authenticated direct chat. Jobs run as that agent with only the tools
 needed for the reminder and can send attributed iMessages to configured
 household recipients. It can delegate finance questions with the owner’s permission.
-It can inspect images or PDFs in its workspace and manage its session goals. Shell
-access is limited to public waitlist status checks. Administrative approval
-stays with the owner.
+It can inspect images or PDFs in its workspace and manage its session goals.
+The main and partner agents use the reviewed `reminders` and `notes`
+safebin wrappers to read Apple Reminders and Apple Notes and change one
+item per call. The partner agent's only other shell command checks public
+waitlist status. Administrative approval stays with the owner.
 
 ### Shell Access
 

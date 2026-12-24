@@ -74,7 +74,7 @@ Existing agents declare their own exec mode and filesystem setting. Their tool a
 | Agents | Configured exec mode |
 |---|---|
 | main | `allowlist` |
-| partner | `allowlist` (`waitlistme` and `reminders` safe-bins) |
+| partner | `allowlist` (`waitlistme`, `reminders` and `notes` safe-bins) |
 | root, coding | `full` |
 | external, family, finance, group, hass-hooks, hassonic, mail, mail-reader, partner-mail, couple, relay | `deny` |
 
@@ -87,6 +87,11 @@ complete or delete individual reminders. Deletion requires one full reminder
 ID per call. Repeated calls can remove multiple items. The wrapper cannot
 create, rename or delete lists. The unrestricted bundled skill stays disabled.
 Existing full-shell agents retain their shell access.
+
+The staged Apple Notes policy gives the
+same two workspaces access to the Mac's unprotected notes, including shared
+notes. Both agents can change one note per call. Repeated calls can affect
+multiple notes. Neither agent receives direct interpreter access.
 
 Main uses automation and session tools for status and limits shell calls to
 documented allowlisted commands. Finance uses its Monarch and workspace tools
