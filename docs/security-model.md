@@ -83,7 +83,7 @@ The `root` and `coding` agents have no direct Discord routes. A Discord account 
 The staged Apple Reminders policy
 gives main and partner workspace skills that use a restricted wrapper. Both
 can read all lists visible to the Mac, including shared lists, and add, edit,
-complete or delete individual reminders. Deletion requires one full reminder
+complete, reopen or delete individual reminders. Deletion requires one full reminder
 ID per call. Repeated calls can remove multiple items. The wrapper cannot
 create, rename or delete lists. The unrestricted bundled skill stays disabled.
 Existing full-shell agents retain their shell access.
