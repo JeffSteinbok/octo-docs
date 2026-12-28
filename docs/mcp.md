@@ -62,13 +62,13 @@ The bridge marks tools according to what they can do. ChatGPT may ask for confir
 | `sync_context` | changes data | ChatGPT may ask | Stores incremental updates as untrusted data, separately from Octo memory. See [daily context](mcp-chatgpt#daily-incremental-context). |
 | `context_sync_status` | read-only | none | Reports sync time and conflict IDs and revisions |
 | `get_context_updates` | read-only | none | Pages through approved Octo summaries and withdrawals. All source and category pairs start disabled. See [polling](mcp-chatgpt#polling-octo). |
-| `vault_search` | read-only | none | Searches [Obsidian notes](mcp-chatgpt#reading-the-obsidian-vault) directly and returns paths, titles and snippets to the registered Dot client |
+| `vault_search` | read-only | none | Searches [Obsidian notes](mcp-chatgpt#reading-the-obsidian-vault) directly and returns paths, titles and snippets to the authorized client |
 | `vault_read` | read-only | none | Returns bounded, untrusted Markdown by exact vault-relative path to the same client |
 | `ping` | read-only | none | Reachability check |
 
 Five [optional tools](mcp-chatgpt#optional-tools) start disabled in source config. `find_free_time`, `list_reminders` and `package_status` are reads. `cancel_reminder` and `reschedule_reminder` change one owned pending job each. Each requires a separate grant.
 
-Ten [Apple tools](mcp-chatgpt#apple-notes-and-reminders) also start disabled. The owner can grant individual reads and writes to the same verified registration. These use a dedicated Gateway method restricted to the bridge device. They cover unlocked iCloud notes and individual Apple reminders, including shared lists. They cannot delete records. Text returned to ChatGPT leaves the Mac and must be treated as untrusted.
+Ten [Apple tools](mcp-chatgpt#apple-notes-and-reminders) also start disabled. The owner can grant individual reads and writes to eligible registrations. These use a dedicated Gateway method restricted to the bridge device. They cover unlocked iCloud notes and individual Apple reminders, including shared lists. They cannot delete records. Text returned to ChatGPT leaves the Mac and must be treated as untrusted.
 
 The server also sends MCP **instructions** when ChatGPT connects, saying what Octo is for and what it can't do (email,
 the web, anyone outside the destination list). Tool descriptions and these instructions are all the Dot knows about
@@ -142,7 +142,11 @@ OpenClaw command.
 ## What the server checks
 
 Starting with mcp-bridge 0.3.2, the bridge uses the verified token's `client_id` to select grants from `clientTools`
-in the bridge’s tool configuration. The private build grants OctoDot the eleven tools above.
+in the bridge’s tool configuration. The source configuration grants OctoDot the eleven tools above.
+Only clients in `privateToolClients` may receive grants for names in `privateTools`.
+The defaults protect the two vault tools, five optional tools and ten Apple tools, with only OctoDot eligible.
+Each explicit array replaces its default. Client IDs must be nonblank keys in `clientTools`.
+Tool names must be defined and exclude `ping`. The bridge reloads all three fields together.
 Authenticated clients with an unlisted or missing client ID can list and call
 only `ping`. Calls to other tools are refused and logged with the client ID.
 Grants follow the OAuth client registration across devices. The WorkOS user

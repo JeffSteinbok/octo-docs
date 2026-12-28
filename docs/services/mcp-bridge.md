@@ -41,9 +41,31 @@ House and calendar reads use the limited `external` agent's tool policy. House c
 | `vault_search` | read-only | `vault` | Search note paths and Markdown text for a literal phrase |
 | `vault_read` | read-only | `vault` | Read the beginning of one note by vault-relative path |
 
+### Private tool grants
+
+In the tools JSON, `clientTools` maps each verified OAuth client ID to its individual grants. Each grant covers every chat using that registration. Two optional top-level arrays restrict these grants. Each array replaces its own default.
+
+- `privateTools` lists the tools that require an eligible client. It defaults to `vault_search`, `vault_read`, the five optional tools below and the ten Apple tools. Each name must match a defined tool. The built-in `ping` cannot be private. With `[]`, any registration can receive any defined tool through `clientTools`. The separate owner checks still apply.
+- `privateToolClients` lists eligible registrations. It defaults to the original Dot registration alone. Each ID must be a nonblank string matching a key in `clientTools` exactly. Listing a client grants nothing by itself. With `[]`, no registration can receive a private tool.
+
+This example uses placeholder IDs for a bridge with two vault tools and a calendar. Only the first registration may receive either vault tool. For the full bridge, omit `privateTools` to keep all 17 defaults or include every name you want to protect.
+
+```json
+{
+  "privateTools": ["vault_search", "vault_read"],
+  "privateToolClients": ["dot-client-id"],
+  "clientTools": {
+    "dot-client-id": ["ping", "vault_search", "vault_read"],
+    "second-client-id": ["ping", "calendar"]
+  }
+}
+```
+
+Startup and SIGHUP validate all three fields together. Remove a client's private grants when removing its eligibility. Failed reloads keep the previous policy. SIGHUP uses the running tool definitions, so changes to definitions require a restart.
+
 ### Staged Dot tools
 
-Five definitions are **disabled for every client**. Only the existing verified ChatGPT registration can receive these grants, and only while the owner allowlist contains one subject. All chats sharing that registration would have access. Startup and SIGHUP validate the registration and the four calendar sources. Rejected reloads keep the previous grants. Handler audits record client, origin, tool, outcome and a correlation ID. Keep payloads and errors out of logs.
+The source config leaves these five tools disabled. They are private by default and always require exactly one allowlisted owner. The bridge validates the four calendar sources. Handler audits record client, origin, tool, outcome and a correlation ID. Keep payloads and errors out of logs.
 
 - `find_free_time` reads all four fixed calendars through `external` using the hub plugins’ availability mode. It requires a complete, fresh response for each date range. The ICS host timezone must be Pacific. An unsupported recurrence, missing plugin support or incomplete feed prevents suggestions. The normal `calendar` listing is unchanged.
 - New `set_reminder` jobs carry a digest of the verified account and registration. `list_reminders` reads only their pending jobs. `cancel_reminder` retires one job and `reschedule_reminder` moves its time while preserving the ID, text and route. Both refuse claimed or uncertain jobs. Legacy records still deliver but remain hidden. No list integration or hard delete.
@@ -63,7 +85,7 @@ On failure restore the previous grants and confirm reload. For installation fail
 
 ### Apple tools
 
-The ten Apple tools start disabled for every registration. Like the five optional grants above, they require exactly one allowlisted owner and the pinned ChatGPT registration. Grants cover every chat using it. A signed-in client cannot substitute an account, command, action or recipient. The bridge and the private Gateway plugin validate the same schemas at both ends of the existing WebSocket connection. No shared token, exec grants, new agent tools or new macOS permissions are involved.
+The ten Apple tools start disabled for every registration. Like the five optional grants above, they are private by default and always require exactly one allowlisted owner. A signed-in client cannot substitute an account, command, action or recipient. The bridge and the private Gateway plugin validate the same schemas at both ends of the existing WebSocket connection. No shared token, exec grants, new agent tools or new macOS permissions are involved.
 
 The plugin uses the Gateway's access to Apple Reminders and Notes. It invokes only the reviewed safe bins. Notes requires a unique upgraded account named iCloud, keeps supplied text on stdin, escapes HTML and refuses locked notes. Appending reuses existing HTML and appends escaped text. Replacing loses formatting. Neither mode accepts notes with attachments. Changes can race collaborators. The Reminders CLI receives individual arguments and operates on lists visible to this Mac, including shared lists. The bridge's separate one-shot message queue is unaffected. Never log arguments, results, raw errors or device secrets. A timeout or invalid response can follow a successful write. Check state before retrying.
 
@@ -91,7 +113,9 @@ Confirm “reloaded client grants” in the bridge log. Refresh ChatGPT, check t
 
 ### Private Dot extension
 
-The ChatGPT setup guide describes daily use. Only the registered Dot client has context grants. No context handler asks an agent, invokes a Gateway tool or changes Octo memory. For incoming facts and preferences the bridge searches the main agent's MEMORY.md and Markdown memory notes locally for matching topics. It compares normalized values, so paraphrases can be missed and older notes can raise false alarms. Content filters are heuristic. Send only non-sensitive, single-topic summaries.
+The ChatGPT setup guide describes daily use. The source config grants context tools only to Dot. By default they use ordinary `clientTools` grants. Clients with `sync_context` share a store, entry IDs and the `dot-chat` and `dot-note` source labels. Clients with `get_context_updates` see the same approved feed. Granting tools does not opt in new sources.
+
+No context handler asks an agent, invokes a Gateway tool or changes Octo memory. For incoming facts and preferences the bridge searches the main agent's MEMORY.md and Markdown memory notes locally for matching topics. It compares normalized values, so paraphrases can be missed and older notes can raise false alarms. Content filters are heuristic. Send only non-sensitive, single-topic summaries.
 
 SQLite transactions in the private `~/.openclaw/dot-context` directory preserve revision history for the latest update of each ID, including tombstones. A disputed correction keeps the prior accepted version alongside the conflict. Expired text disappears from queries immediately and is cleared on the next sync. Reuse stable IDs because the store permits 2,048 distinct IDs including tombstones. Main can use `dot-context-search tea` or a local job can import `searchContext(query)` from `dist/context-search.js`. Results are labelled untrusted data and never authorize actions.
 
@@ -101,7 +125,7 @@ The private LaunchAgent build uses `dist`, `package.json` and `node_modules` fro
 
 ### Obsidian vault reads
 
-Only the verified Dot registration can receive these two grants. The private config validator enforces that restriction on startup and grant reload. If the registration changes, review the pinned client ID in `context.patch` together with `clientTools`. The Dot instructions cover trust and privacy.
+By default both vault tools require [private tool grants](#private-tool-grants). The Dot instructions cover trust and privacy.
 
 The bridge uses `/usr/bin/python3` in isolated mode to open paths relative to directory descriptors under the configured vault folder. It opens each component with symlink following disabled. All categories of UTF-8 `.md` notes are eligible. The reader skips the `.obsidian` app directory, AppleDouble sidecars, links and non-notes such as settings or plugin data that can hold tokens. Notes themselves can contain secrets. No index, Gateway call or agent participates.
 
