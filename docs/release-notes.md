@@ -8,6 +8,12 @@ nav_order: 13
 
 [Subscribe (Atom)](release-notes.xml)
 
+## Week of Dec 21 – 27, 2026
+
+- **Read Kindle highlights in OpenClaw.** Octo Satellite can list books in your Kindle Notebook and retrieve highlights and notes for a selected book. [OpenClaw tools](https://github.com/JeffSteinbok/openclaw-hub/pull/223) · [Octo Satellite](https://github.com/JeffSteinbok/octo-satellite/pull/6)
+- **Find free time without sharing event details.** The MCP bridge can suggest up to three openings across calendars. Clients need explicit access, and the bridge withholds suggestions if a required calendar is stale or incomplete. [MCP bridge](https://github.com/JeffSteinbok/openclaw-hub/pull/219)
+- **Download OneDrive files into an agent’s workspace.** Set `localTransfers.downloadRoot` to a relative path to confine downloads to a private folder where the agent can work with the files. [Microsoft 365 plugin](https://github.com/JeffSteinbok/carapace-m365/pull/95)
+
 ## Week of Dec 7 – 13, 2026
 
 - **Microsoft 365 2.0 on ClawHub.** All 43 tools now use names like `m365_mail_read`, and feature names match Microsoft Graph scopes such as `Mail.Read`. The old names no longer work. Use the VS Code migration agent to preview changes to your settings, prompts, and scripts before upgrading. [Microsoft 365](https://clawhub.ai/jeffsteinbok/plugins/carapace-m365) · [Migration guide](https://github.com/JeffSteinbok/carapace-m365/blob/main/migration/1_7_to_2_0.md)

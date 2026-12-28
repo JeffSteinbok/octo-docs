@@ -7,7 +7,19 @@
   </author>
   <link rel="self" type="application/atom+xml" href="https://octo.steinbok.net/release-notes.xml" />
   <link rel="alternate" type="text/html" href="https://octo.steinbok.net/release-notes.html" />
-  <updated>2026-12-14T08:23:01-08:00</updated>
+  <updated>2026-12-28T10:47:51-08:00</updated>
+  <entry>
+    <title>Week of Dec 21 – 27, 2026</title>
+    <id>tag:octo.steinbok.net,2026-12-04:release-notes/2026-12-21</id>
+    <updated>2026-12-28T10:47:51-08:00</updated>
+    <link rel="alternate" type="text/html" href="https://octo.steinbok.net/release-notes.html#week-of-dec-21--27-2026" />
+    <content type="html">&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Read Kindle highlights in OpenClaw.&lt;/strong&gt; Octo Satellite can list books in your Kindle Notebook and retrieve highlights and notes for a selected book. &lt;a href="https://github.com/JeffSteinbok/openclaw-hub/pull/223"&gt;OpenClaw tools&lt;/a&gt; · &lt;a href="https://github.com/JeffSteinbok/octo-satellite/pull/6"&gt;Octo Satellite&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Find free time without sharing event details.&lt;/strong&gt; The MCP bridge can suggest up to three openings across calendars. Clients need explicit access, and the bridge withholds suggestions if a required calendar is stale or incomplete. &lt;a href="https://github.com/JeffSteinbok/openclaw-hub/pull/219"&gt;MCP bridge&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Download OneDrive files into an agent’s workspace.&lt;/strong&gt; Set &lt;code&gt;localTransfers.downloadRoot&lt;/code&gt; to a relative path to confine downloads to a private folder where the agent can work with the files. &lt;a href="https://github.com/JeffSteinbok/carapace-m365/pull/95"&gt;Microsoft 365 plugin&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+</content>
+  </entry>
   <entry>
     <title>Week of Dec 7 – 13, 2026</title>
     <id>tag:octo.steinbok.net,2026-12-04:release-notes/2026-12-07</id>
@@ -131,18 +143,6 @@
     <content type="html">&lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;Public docs previews.&lt;/strong&gt; Octo began rendering and validating the full site in the same build, so maintainers can preview the pages before publishing. &lt;a href="https://octo.steinbok.net/about-docs.html"&gt;About These Docs&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Home Assistant dashboards.&lt;/strong&gt; OpenClaw Hub added tools to read and write Lovelace dashboard configuration. &lt;a href="https://github.com/JeffSteinbok/openclaw-hub"&gt;OpenClaw Hub&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;
-</content>
-  </entry>
-  <entry>
-    <title>Week of Jun 1 – 7, 2026</title>
-    <id>tag:octo.steinbok.net,2026-12-04:release-notes/2026-06-01</id>
-    <updated>2026-12-04T20:38:30-08:00</updated>
-    <link rel="alternate" type="text/html" href="https://octo.steinbok.net/releases/2026-06.html#week-of-jun-1--7-2026" />
-    <content type="html">&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;Read-only Obsidian search.&lt;/strong&gt; Agents can search notes by text or tag, read recent notes, and follow backlinks. &lt;a href="https://octo.steinbok.net/plugins.html"&gt;Plugin Catalog&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Threaded Fastmail replies.&lt;/strong&gt; The Fastmail plugin can send replies that stay in the original mail thread. &lt;a href="https://github.com/JeffSteinbok/openclaw-hub"&gt;OpenClaw Hub&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Carapace Plugin SDK.&lt;/strong&gt; The initial SDK release gave OpenClaw plugin authors a way to generate command-line tools and discover tool contracts. &lt;a href="https://github.com/JeffSteinbok/carapace-plugin-sdk"&gt;Carapace Plugin SDK&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 </content>
   </entry>
