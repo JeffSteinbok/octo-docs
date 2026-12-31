@@ -15,7 +15,14 @@ Take a baseline before the change and verify against it afterward. If a Gateway 
 
 Record each accepted finding in `config/healthcheck/accepted.json` with its original `since` date and tracking `issue` number. Healthcheck warns after 30 days so the operator can revisit the finding.
 
-## What it checks
+## Routine upgrades
+
+The OpenClaw and macrdp procedures use dedicated profiles. Give `baseline` the approved `--target X.Y.Z`. Keep the timestamped path it prints. Use `--against "$baseline"` for every check, adding `--recovery` to verify the original version. A failed profile baseline stops the swap. GO covers only the automatic checks. Record the skipped manual checks separately, including the Windows result.
+
+- `openclaw-upgrade` uses `wait-ready` and checks the committed trial, Gateway and CLI versions, matching bundled and official packages, loaded plugins, active SDK links and configuration. An unchanged install registry with only derived build metadata differences can warn. Review any update warnings. The profile sends no notification.
+- `macrdp-upgrade` uses `verify` directly. It checks the signed app, expected running executable, new PID, version, unchanged plist and IPv4 listener. It does not invoke OpenClaw or authenticate an RDP client.
+
+## What the full check covers
 
 The probes are read-only except the remote-access smoke test, which sends requests that are expected to be rejected:
 
@@ -64,7 +71,7 @@ firewall, the Octo anchor and the inbound block rule with admin privileges.
 If those checks fail it restores the previous settings. Routine checks read
 files only and cannot detect changes made solely in the kernel.
 
-Before an OpenClaw upgrade, take a baseline with `ag.code_mode` enabled.
+When a change affects Code Mode, take a separate baseline with `ag.code_mode` enabled.
 The probe uses the installed OpenClaw release to resolve configured model
 and scheduled routes. Model-facing rows record activation, harness,
 executor and policy source. Headless scripts and trigger gates have their
