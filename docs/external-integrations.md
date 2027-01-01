@@ -112,20 +112,20 @@ its legacy broker endpoint for existing callers.
 
 ### M365 release and Inbox rules
 
-The local release procedure
-keeps separate links for the Gateway plugin and broker. The offline 2.0
-candidate updates the plugin and calendar CLI. The 1.7.0 broker and its
-login helper stay unchanged. The broker needs Node's
+The personal rollout
+pins the Gateway plugin, calendar CLI, login helper and webhook to the same
+source with separate plugin and broker links. The broker needs Node's
 `--preserve-symlinks-main` so its startup check sees the LaunchAgent path.
 
 Outlook Inbox rules run at Microsoft, independently of webhook mail rules.
-The five-feature Gateway registers no Inbox rule tools and grants no rule
-access. The partner retains its three existing features.
-Calendar deletion still requires explicit confirmation on either account.
-Local transfers and report attachment access stay disabled. Finance retains
-the download tool in both policy layers, but the plugin rejects downloads
-without a configured private root. The scheduler hold
-must clear before any migration. The work calendar remains a separate tool.
+Mailbox settings for categories and automatic replies also register seven
+Inbox rule tools. Global denials and the approval hook block all seven.
+Neither account grants `inboxRuleAccess`. Only main receives the 34 optional
+tools. The partner keeps its three existing features. Calendar deletion
+requires explicit confirmation on either account. Main can download into
+`scratch/onedrive`. Finance keeps list, metadata and search only. OneNote
+grants are independent of OneDrive exclusions. Outbound file transfers
+remain disabled and the published work calendar stays separate.
 
 See the [Carapace Microsoft 365 setup guide](https://github.com/JeffSteinbok/carapace-m365#calendar-deletion-and-attachment-storage).
 
