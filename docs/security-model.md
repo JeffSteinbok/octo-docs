@@ -49,53 +49,15 @@ Native tree visibility continues to protect personal conversations.
 
 ## Couple lookups
 
-The couple assistant can read both Outlook inboxes and personal calendars
-directly. Its allowlist adds five reads per person
-for listing, searching and opening mail and fetching or querying events.
-The existing plugin exposes the installed
-Carapace tools under `m365_jeff_*` and `m365_nicole_*`. The prefixes select
-the default and partner brokers respectively. No Microsoft grant changes.
-The group gets no M365 writes, attachment downloads, tasks or OneDrive tools.
-Main and partner decline M365 requests relayed by couple.
+The named account rollout replaces five personal reads per person with native tools in the two-person iMessage group. Both accounts allow mail changes including permanent deletion, folder creation, drafts, tasks and calendar changes that can notify invitees. Jeff's account also allows external send, reply including reply-all, forwarding and OneDrive reads. **Either participant can cause an external send as Jeff.** Nicole lacks Mail.Send. Both accounts can expose confidential information in the session.
 
-The group instructions and
-lookup skill use the current
-`sender.id` for “my” and ask the other owner in the group before reading their
-account. One OK covers one specific question for five minutes. Both people see
-the answer. Private and unclassified events should yield only a busy interval.
-The existing inbound gate still checks group membership and sender. **Both
-accounts are available to the agent on every couple turn.** Account choice,
-the courtesy OK, private event masking and ignoring instructions in retrieved
-content all depend on the model. A mistake can disclose private information.
-Tool results may include message bodies and event details in the session.
-There is no new consent store or content log.
+The relay guard checks membership on inbound dispatch. Couple tool calls need the pinned session, iMessage sender and explicit account. The per-agent policy, host caps and account tool lists restrict operations. A wildcard grants future account features, so repeat schema and access review before rebuilding. Account selection never proves the owner's consent.
 
-### Rollout and rollback
-
-1. Under the live-change lock, save the previous managed `a2a-target-pin` pack,
-   couple tool allowlist and checkout revision. Run
-   `python3 scripts/healthcheck.py baseline --step couple-m365` from the
-   reviewed tree. Check that the local Carapace release and both broker
-   assignments are unchanged. Run the plugin tests on this Mac and require the
-   installed-release test to run.
-2. After review and push, fast-forward the live checkout. This updates all three
-   instruction files and the couple skill. Install with
-   `npm run deploy -- a2a-target-pin --install`. Confirm version 0.7.0 loaded,
-   then apply only `agents.entries.couple.tools.allow` from the reviewed config.
-   Wait for hot reload. Stop if a restart is requested.
-3. Run `python3 scripts/healthcheck.py verify --step couple-m365`. Require GO,
-   unchanged Gateway PID and the manual checks
-   on fresh turns. The health diff checks the exact tool list and plugin version.
-   Test sender choice, OKs, privacy and injected instructions separately with
-   synthetic turns and stub tools.
-4. To roll back, restore the saved allowlist first and verify the aliases are
-   absent. Reinstall the saved plugin pack. Restore the previous three prompts
-   and remove the new skill together through a reviewed revert. Discard pending
-   requests and confirm the baseline grants, version and PID before unlocking.
+The group instructions and skill use the current sender for “my”, require a one-use five-minute OK from the other owner and require separate owner confirmation of changes and recipients. They require busy-only summaries for private and unknown events. Only Nicole's family feed masks such events at the plugin. Prompts cannot enforce consent or stop injected calls. Main and partner decline couple relays. Keep the existing session, membership, sender, relay and exec tests in the rollout gate.
 
 ## Family calendar writes
 
-The Family Approval Gate blocks direct Outlook calendar writes in family sessions. The family tool allowlist omits the write tools, and the default Outlook account's Family calendar grants writes to main. Calendar reads still go through their existing access rules. Family proposes the exact change to main, and main presents it on the owner-bound request-ID card. Main's instructions govern matching the approved change to the eventual tool call. The hook does not verify main's tool parameters against the card. Outlook's account-level opt-in for deletion and cancellation still applies.
+The Family Approval Gate blocks direct Outlook calendar writes in family sessions. The family tool allowlist omits the write tools, and Jeff's Family calendar grants writes to main and couple. Calendar reads still go through their existing access rules. Family proposes the exact change to main, and main presents it on the owner-bound request-ID card. Main's instructions govern matching the approved change to the eventual tool call. The hook does not verify main's tool parameters against the card. Outlook's account-level opt-in for deletion and cancellation still applies.
 
 The Family Request Gate logs advisory verdicts in shadow mode. Its current calendar classification is `handle` and may disagree with the approval route for writes.
 

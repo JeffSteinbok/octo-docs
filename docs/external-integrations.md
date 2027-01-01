@@ -104,22 +104,13 @@ account's `clientState` before handing off any mail.
 The webhook service uses each account's `allowedAgents` list to limit where
 it can dispatch mail handoffs.
 
-OpenClaw's Microsoft 365 plugin selects account settings through the account
-map's `accounts.<account>.agents` list, with a default account for tools
-without an explicit mapping.
-The service and plugin policies apply separately. The default account retains
-its legacy broker endpoint for existing callers.
+The named account rollout maps plugin accounts `jeff` and `nicole` to separate broker routes `/token` and `/token/partner`. The broker keeps the IDs `jeff` and `partner`, including the alternate `/token/jeff` route. Partner-mail only summarizes supplied content. Webhook handoff eligibility confers no Graph access.
 
 ### M365 release and Inbox rules
 
-The personal rollout
-pins the Gateway plugin, calendar CLI, login helper and webhook to the same
-source with separate plugin and broker links. The broker needs Node's
-`--preserve-symlinks-main` so its startup check sees the LaunchAgent path.
+The Gateway and calendar CLI share the editable v3 build. The pinned item 966 broker and login helper stay on 2.0.5. Keep Node's `--preserve-symlinks-main` on the broker so the startup check sees the LaunchAgent path.
 
-Outlook Inbox rules run at Microsoft, independently of webhook mail rules.
-Mailbox settings for categories and automatic replies also register seven
-Inbox rule tools. Global denials and the approval hook block all seven.
+Microsoft Inbox rules are separate from webhook mail rules. The plugin policy, global denials and approval hook block all seven rule tools.
 Neither account grants `inboxRuleAccess`. Only main receives the 34 optional
 tools. The partner keeps its three existing features. Calendar deletion
 requires explicit confirmation on either account. Main can download into
