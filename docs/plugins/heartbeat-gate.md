@@ -29,7 +29,9 @@ Decides whether a heartbeat has anything urgent enough to message the owner abou
 ## Example config
 
 ```json
-"heartbeat-gate": { "enabled": true, "hooks": { "allowConversationAccess": true }, "config": { "mode": "log", "threshold": 0.3 } }
+{
+  "heartbeat-gate": { "enabled": true, "hooks": { "allowConversationAccess": true }, "config": { "mode": "log", "threshold": 0.3 } }
+}
 ```
 
-`hooks.allowConversationAccess` is required for `before_agent_reply` and `agent_end`. The gated agent (`main`) needs a `decisionModel`. `calendarDir` (default `the configured main workspace’s `memory/` directory`) and `pluginHealthFile` (default `~/.openclaw/state/plugin-health.json`) override where the facts are read from.
+`hooks.allowConversationAccess` is required for `before_agent_reply` and `agent_end`. The gated agent (`main`) needs a `decisionModel`.

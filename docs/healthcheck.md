@@ -86,8 +86,23 @@ summary to the status channel.
 
 ## Reports and secrets
 
-Heartbeat Ops facts and the standalone daily health-check script include the
-cron job name and a fixed error category such as timeout or auth. The report excludes raw diagnostics and retains credential masking for job labels outside the trusted cron export.
+OpenClaw owns scheduled failure notifications, including thresholds, cooldowns,
+destinations and opt-outs. Heartbeat Gate adds a
+fixed reason to a generic iMessage or Discord alert only when one current failed
+run and its pending notification match. Other messages pass through unchanged.
+Heartbeat Ops facts and the standalone `health-check.sh` report use the same
+categories and mask untrusted job labels. They omit raw diagnostic text.
+
+The main calendar job retries each transient read once after one second.
+Timeouts, network failures and HTTP 408, 429, 500, 502, 503 and 504 qualify.
+Each attempt has a ten-second limit so all five sources fit within the
+120-second run. Only validated results replace the prior files. A failed
+write is final. A TripIt HTTP 500 leaves that file in place and the other
+four sources can still refresh.
+
+For rollout, use the `cron-failure-report-details` health check. Verify the
+managed plugin version and the checkout scripts. Confirm the next natural
+failure produces one alert on its existing route without forcing a live send.
 
 Reports go to `~/.openclaw/healthcheck/steps/<step>/`, readable only by the owner (mode 600). The connection watcher uses the timing and lock information in these reports and private active-run markers to identify alerts that overlap a deployment. They never contain secret values: env files are recorded as key names and value lengths, config secrets are redacted, and log samples pass through a redactor.
 
